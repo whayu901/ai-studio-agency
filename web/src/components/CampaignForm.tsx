@@ -171,7 +171,7 @@ export function CampaignForm({ id, initial, characters, onSaved }: { id: string 
         </div>
       </Card>
 
-      <Card title="Claims" subtitle="Verified claims are the only product statements scripts may make (word for word in meaning). Anything else becomes [CLAIM NEEDED].">
+      <Card title="Claims" subtitle="Optional. Verified claims are the only product statements scripts may make (word for word in meaning). Anything else becomes [CLAIM NEEDED].">
         <div className="flex flex-col gap-2">
           {(d.verified_claims ?? []).map((c: any, i: number) => (
             <div key={i} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">

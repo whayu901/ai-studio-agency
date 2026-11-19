@@ -280,8 +280,6 @@ def check_brief(path: Path, root: Path = REPO_ROOT) -> Tuple[Optional[dict], Rep
         rep.warn(f"{path}: is_sample = true — fictional data for testing only")
     if b["script"]["mode"] == "custom" and not b["script"]["custom_script"]:
         rep.error(f"{path}: script.mode is 'custom' but custom_script is empty")
-    if not b["verified_claims"]:
-        rep.warn(f"{path}: no verified_claims — the script may not make any product claims")
     if b["script"].get("exact_script") is not None and b["script"]["mode"] != "custom":
         rep.warn(f"{path}: script.exact_script only applies when script.mode is 'custom'")
     pm = b["deliverable"].get("performance_mode")
