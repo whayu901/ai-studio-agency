@@ -358,7 +358,11 @@ def check_production(path: Path, check_ready: bool = False, root: Path = REPO_RO
         if not p["reference_video_manifest"]:
             rep.error("reference_guided mode needs reference_video_manifest")
         elif not (root / p["reference_video_manifest"]).exists():
-            msg = f"reference manifest {p['reference_video_manifest']} not found"
+            msg = (
+                f"reference frames not extracted yet ({p['reference_video_manifest']} does not exist) — "
+                "run the reference analysis stage (dashboard: Run automatic stages or Export prompt; "
+                "CLI: tools/extract_frames.py)"
+            )
             (rep.error if check_ready else rep.warn)(msg)
     elif p["reference_video_manifest"]:
         rep.warn("original mode has a reference_video_manifest — is the mode right?")
