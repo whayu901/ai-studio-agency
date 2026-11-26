@@ -56,6 +56,11 @@ Nothing calls a paid API unless the user sets `ANTHROPIC_API_KEY` and `ACS_AI_BU
 
 ## Common tasks
 
+- **Default mode is Silent Avatar + Voice-over** (`silent_avatar_voiceover`): the avatar never
+  speaks; narration is a separate timed track. Plan `clips[]` with
+  `prompts/silent-avatar-voiceover.md`, then run `python3 tools/silent_avatar.py
+  outputs/<job>/production.json` (compiles Flow + Seedance prompts, validates, exports the
+  narration separately). Never put narration or dialogue into a visual prompt.
 - Run a production (Mode A): follow `prompts/original-creation.md` with the brief and character
   profile. Write the result to `outputs/<job_id>/production.json`. Then run:
   `python3 tools/validate.py production outputs/<job_id>/production.json --check-ready`

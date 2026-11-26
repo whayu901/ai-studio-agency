@@ -18,6 +18,7 @@ import type { Actor, JobState } from "../states";
 import { loadContext, providerModel, type Json, type JobContext } from "./context";
 import { buildStagePrompt, extractJson, parseStageOutput, promptVersion, templatesFor, type AiStage } from "./manual";
 import { MOCK_ENGINE_VERSION, mockCompile, mockConcepts, mockReferenceAnalysis, mockScript, mockStoryboard } from "./mock";
+import { SILENT_MODE } from "./motion";
 import { estimateSpeech } from "./speech";
 
 export const STAGES = ["reference_analysis", "brief", "concepts", "script", "storyboard", "prompts", "await_render"] as const;
@@ -44,6 +45,8 @@ export const scriptNotesRel = (id: string) => `outputs/${id}/script-notes.json`;
 export const imagePromptsRel = (id: string) => `outputs/${id}/image-prompts.json`;
 export const renderSheetRel = (id: string) => `outputs/${id}/render-sheet.md`;
 export const productionExtrasRel = (id: string) => `outputs/${id}/production-notes.json`;
+/** Silent avatar exports (Flow prompts, Seedance prompts and the narration, each a separate file). */
+export const exportsRel = (id: string) => `outputs/${id}/exports`;
 
 function res(job: Job, stage: Stage, status: StageResult["status"], message: string, extra: Partial<StageResult> = {}): StageResult {
   return { stage, status, message, state: getJob(job.id).state, ...extra };
@@ -133,6 +136,7 @@ async function applyOutput(ctx: JobContext, stage: AiStage, out: Json, mode: str
       p.flow_prompts = [];
       p.seedance_prompts = [];
       p.continuity = [];
+      if (p.clips) p.clips = [];
       Object.assign(p.prompt_versions, versions);
       const rep = await saveProduction(job, p);
       if (job.state === "SCRIPT_APPROVED") transition(job.id, "STORYBOARD_READY", actor, `storyboard written (${mode})`, "SCRIPT_APPROVED");
@@ -162,8 +166,29 @@ async function applyOutput(ctx: JobContext, stage: AiStage, out: Json, mode: str
       }
       p.continuity = out.continuity ?? [];
       Object.assign(p.prompt_versions, versions);
-      const rep = await saveProduction(job, p);
-      writeJsonFile(repoPath(imagePromptsRel(job.id)), { job_id: job.id, prompts: out.image_prompts ?? [] });
+      let rep;
+      let imagePrompts: Json[] = out.image_prompts ?? [];
+      if (job.performance_mode === SILENT_MODE) {
+        // One compiler for both providers: tools/silent_avatar.py builds the provider prompts from
+        // clips[] (never from the narration) and exports the narration as a separate script.
+        if (!Array.isArray(out.clips) || out.clips.length === 0) throw unprocessable("silent avatar: the result needs a clips[] timeline with voice-over segments");
+        p.schema_version = "1.1";
+        p.clips = out.clips;
+        p.audio_strategy = out.audio_strategy ?? p.audio_strategy;
+        p.flow_prompts = [];
+        p.seedance_prompts = [];
+        await saveProduction(job, p);
+        const c = await service<{ result: Json }>(["silent-compile", job.production_path, "--providers", job.video_provider, "--out-dir", exportsRel(job.id)]);
+        if (!c.result.valid) {
+          await saveProduction(job, ctx.production, { allowErrors: true });
+          throw new AppError(422, "silent_compile_invalid", `the silent-avatar plan was rejected: ${c.result.errors.slice(0, 5).join("; ")}`, c.result);
+        }
+        imagePrompts = c.result.image_prompts ?? [];
+        rep = await validateProduction(job.production_path);
+      } else {
+        rep = await saveProduction(job, p);
+      }
+      writeJsonFile(repoPath(imagePromptsRel(job.id)), { job_id: job.id, prompts: imagePrompts });
       writeJsonFile(repoPath(productionExtrasRel(job.id)), { motion: out.motion ?? [], audio: out.audio ?? null });
       await writeRenderSheet(getJob(job.id));
       if (job.state === "STORYBOARD_APPROVED") transition(job.id, "PROMPTS_READY", actor, `prompts compiled (${mode})`, "STORYBOARD_APPROVED");
@@ -188,6 +213,9 @@ export async function writeRenderSheet(job: Job) {
     `- Character: \`${p.character_id}\` (use ONLY this character's images) · Aspect ratio **${p.aspect_ratio}** · ${p.seedance_prompts.length} clip(s)`,
     `- Performance mode: ${p.performance_mode}`, "",
   ];
+  if (p.performance_mode === SILENT_MODE) {
+    lines.push("> **Silent avatar + separate voice-over.** She never speaks on camera and nothing is lip-synced. Paste the prompts as they are; the narration is not in them. Record or synthesise it from `" + exportsRel(job.id) + "/narration-script.md` and mix it in editing.", "");
+  }
   if (!ready.valid) lines.push("> **NOT READY TO RENDER.** Fix these first:", ">", ...ready.errors.map((e) => `> - ${e}`), "");
   for (const c of p.seedance_prompts) {
     const img = imgs.find((i: Json) => i.clip_id === c.clip_id);
@@ -359,7 +387,7 @@ export async function importStage(jobId: string, stage: AiStage, pasted: string,
     const norm = (t: string) => t.split(/\s+/).join(" ").trim();
     if (norm(out.script) !== norm(ctx.brief.script.custom_script)) throw unprocessable("exact-script mode: the imported script differs from the custom script");
   }
-  const versions = Object.fromEntries(templatesFor(stage, job.video_provider).map((t) => [t, promptVersion(t)]));
+  const versions = Object.fromEntries(templatesFor(stage, job.video_provider, job.performance_mode).map((t) => [t, promptVersion(t)]));
   return applyOutput(ctx, stage, out, "manual", versions, actor, job.state !== STAGE_STATE[stage][0]);
 }
 
@@ -409,6 +437,7 @@ export async function saveStoryboard(jobId: string, storyboard: Json[], actor: A
   p.flow_prompts = [];
   p.seedance_prompts = [];
   p.continuity = [];
+  if (p.clips) p.clips = [];
   const rep = await saveProduction(job, p);
   if (job.state === "SCRIPT_APPROVED") transition(jobId, "STORYBOARD_READY", actor, "storyboard written by hand", "SCRIPT_APPROVED");
   recordStage(jobId, "storyboard", { mode: "human", by: actor.name ?? "dashboard", source: actor.source, versions: {} });

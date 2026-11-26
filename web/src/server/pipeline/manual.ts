@@ -38,9 +38,14 @@ function body(text: string): string {
   return (idx >= 0 ? noFront.slice(idx + 5) : noFront).trim();
 }
 
-export function templatesFor(stage: AiStage, provider: string): string[] {
-  return TEMPLATES[stage].map((t) => (t === "PROVIDER" ? (provider === "seedance" ? "seedance" : "google-flow") : t));
+export function templatesFor(stage: AiStage, provider: string, performanceMode?: string): string[] {
+  const silent = performanceMode === "silent_avatar_voiceover";
+  // Silent avatar: Claude writes the clips[] timeline + narration; tools/silent_avatar.py compiles the provider prompts.
+  return TEMPLATES[stage].map((t) => (t === "PROVIDER" ? (silent ? "silent-avatar-voiceover" : provider === "seedance" ? "seedance" : "google-flow") : t));
 }
+
+const SILENT_PROMPTS_FORMAT =
+  'Return ONE JSON object: {"character_consistency": ["…"], "reference_assets": [<asset objects: this character\'s references + the product image>], "continuity": [{"from_clip": "C01", "to_clip": "C02", "end_state": "…", "carry_over": ["…"]}], "audio_strategy": {"avatar_speaks": false, "lip_sync_required": false, "voiceover_mode": "external_postproduction", "generation_audio": "none", "narration_source": "undecided", "language": "<brief language>"}, "clips": [{"clip_id": "C01", "beat": "hook", "start_seconds": 0, "end_seconds": 8, "visual_prompt": "…", "avatar_expression": "…", "avatar_action": "…", "camera_direction": "…", "voiceover": {"text": "…", "start_seconds": 0.3, "end_seconds": 7.7, "delivery_style": "…"}}, …]}. Do not write flow_prompts or seedance_prompts: the studio compiles them from clips. Clip ids and times must match the storyboard; the voice-over texts joined in order must equal the approved script.';
 
 const RETURN_FORMAT: Record<AiStage, string> = {
   reference_analysis: "Return ONE JSON object that follows schemas/reference-analysis.schema.json (the analysis itself).",
@@ -74,7 +79,7 @@ export function buildStagePrompt(stage: AiStage, ctx: JobContext): { text: strin
     CUSTOM_SCRIPT: ctx.brief.script?.custom_script ?? "none",
     FAILED_RENDER_NOTES: "none",
   };
-  const templates = templatesFor(stage, ctx.job.video_provider);
+  const templates = templatesFor(stage, ctx.job.video_provider, ctx.job.performance_mode);
   const parts = templates.map((id) => {
     const filled = body(readTemplate(id)).replace(/\{\{([A-Z_]+)\}\}/g, (m, k: string) => values[k] ?? m);
     return `<!-- prompt: ${id}@${promptVersion(id)} -->\n${filled}`;
@@ -84,7 +89,8 @@ export function buildStagePrompt(stage: AiStage, ctx: JobContext): { text: strin
     `Character: ${ctx.job.character_id} (use only this character) · Mode: ${ctx.job.creation_mode} · Performance: ${values.PERFORMANCE_MODE} · Provider: ${ctx.job.video_provider} (manual rendering)`,
     "",
   ].join("\n");
-  const footer = ["", "---", "## Return format (for importing into the dashboard)", RETURN_FORMAT[stage], "Return only the JSON, in one ```json block. Use only verified_claims; write [CLAIM NEEDED: …] instead of inventing a claim."].join("\n");
+  const format = stage === "prompts" && ctx.job.performance_mode === "silent_avatar_voiceover" ? SILENT_PROMPTS_FORMAT : RETURN_FORMAT[stage];
+  const footer = ["", "---", "## Return format (for importing into the dashboard)", format, "Return only the JSON, in one ```json block. Use only verified_claims; write [CLAIM NEEDED: …] instead of inventing a claim."].join("\n");
   return { text: header + parts.join("\n\n---\n\n") + footer, templates: templates.map((id) => ({ id, version: promptVersion(id) })) };
 }
 
@@ -115,6 +121,8 @@ export const STAGE_OUTPUT: Record<AiStage, z.ZodTypeAny> = {
     seedance_prompts: z.array(z.object({ clip_id: str }).passthrough()).default([]),
     continuity: z.array(z.object({}).passthrough()).default([]),
     image_prompts: z.array(z.object({ clip_id: str, prompt: str }).passthrough()).default([]),
+    clips: z.array(z.object({ clip_id: str, voiceover: z.object({ text: str }).passthrough() }).passthrough()).optional(),
+    audio_strategy: z.object({}).passthrough().optional(),
   }),
 };
 

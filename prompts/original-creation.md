@@ -29,6 +29,11 @@ output: outputs/<JOB_ID>/production.json  (schemas/production.schema.json)
 When the plan validates, make the copy/paste sheet with
 `python3 tools/render_sheet.py outputs/<job>/production.json`.
 
+**Default mode: silent avatar + voice-over.** Unless the brief sets another
+`performance_mode`, the avatar never speaks on camera: follow `prompts/silent-avatar-voiceover.md`
+for the clips timeline and narration, then run `python3 tools/silent_avatar.py` instead of writing
+Flow prompts by hand.
+
 **One go or step by step?** This prompt does every stage in one pass, which is good for quick
 drafts. To refine each stage separately (pick a concept, then script, storyboard, character
 plan, Flow prompts), start with `python3 tools/new_production.py` and use
@@ -170,7 +175,7 @@ Return one JSON object that validates against `schemas/production.schema.json`:
   "duration_seconds": 8,
   "aspect_ratio": "9:16",
   "visual_style": "…",
-  "prompt_versions": { "original-creation": "0.1.1", "google-flow": "0.2.0" },
+  "prompt_versions": { "original-creation": "0.1.1", "google-flow": "0.3.0" },
   "concept": { "title": "", "angle": "", "hook": "", "key_message": "", "target_audience": "", "alternatives_considered": [] },
   "script": "",
   "claims_used": [],

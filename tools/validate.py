@@ -228,7 +228,7 @@ def load_seedance_config(root: Path = REPO_ROOT) -> Tuple[Optional[dict], Report
 # --------------------------------------------------------------------------- scripts and claims
 
 CLAIM_NEEDED = "[CLAIM NEEDED"
-PERFORMANCE_MODES = ("talking_influencer", "fashion_showcase", "voiceover_showcase")
+PERFORMANCE_MODES = ("silent_avatar_voiceover", "talking_influencer", "fashion_showcase", "voiceover_showcase")
 
 
 def normalize_script(text: Optional[str]) -> str:
@@ -308,6 +308,121 @@ def _check_timeline(items: List[dict], duration: float, label: str, rep: Report)
         prev_end = e
     if abs(prev_end - duration) > TIME_TOLERANCE:
         rep.error(f"{label}: ends at {prev_end}s but duration_seconds is {duration}s")
+
+
+def _check_silent(p: dict, brief: Optional[dict], check_ready: bool, rep: Report) -> None:
+    """silent_avatar_voiceover: the avatar never speaks; narration is a separate timed track.
+
+    Checks the audio strategy, the clips[] timeline and its voice-over segments (order, windows,
+    speaking time, 3-second hook, CTA), that the script is exactly the narration, that nothing
+    risky slipped into the narration, and that no narration or speech request leaks into any
+    visual prompt (clips, Flow, Seedance).
+    """
+    import narration as nar
+
+    strict = rep.error if check_ready else rep.warn
+    duration = float(p["duration_seconds"])
+    if p["schema_version"] != "1.1":
+        rep.error("silent_avatar_voiceover needs schema_version '1.1' (audio_strategy + clips)")
+    a = p.get("audio_strategy")
+    if a is None:
+        rep.error("silent_avatar_voiceover: audio_strategy is missing")
+    else:
+        if a["avatar_speaks"]:
+            rep.error("silent_avatar_voiceover: audio_strategy.avatar_speaks must be false")
+        if a["lip_sync_required"]:
+            rep.error("silent_avatar_voiceover: audio_strategy.lip_sync_required must be false")
+        if a["voiceover_mode"] != "external_postproduction":
+            rep.error("silent_avatar_voiceover: audio_strategy.voiceover_mode must be 'external_postproduction'")
+        if a["generation_audio"] == "ambient":
+            rep.warn("audio_strategy.generation_audio is 'ambient' (explicitly configured): keep it to room tone and duck it under the narration")
+    lo, hi = nar.SUPPORTED_DURATION
+    if not lo <= duration <= hi:
+        rep.warn(f"silent_avatar_voiceover is planned for {lo:g}–{hi:g} s ads; this one is {duration:g} s")
+
+    language = (brief or {}).get("script", {}).get("language") or (a or {}).get("language") or "id"
+    timeline: List[dict] = p.get("clips", [])
+    texts = [c["voiceover"]["text"].strip() for c in timeline if c["voiceover"]["text"].strip()]
+    allowed = nar.brief_phrases(brief)
+    if not timeline:
+        strict("silent_avatar_voiceover: no clips timeline yet (clips[] with visual direction and voice-over segments)")
+    else:
+        _check_timeline(timeline, duration, "timeline clip", rep)
+        ids = [c["clip_id"] for c in timeline]
+        if len(ids) != len(set(ids)):
+            rep.error("clips has duplicate clip_id values")
+        prev_end = 0.0
+        for c in timeline:
+            cid, vo = c["clip_id"], c["voiceover"]
+            vs, ve = vo["start_seconds"], vo["end_seconds"]
+            if ve <= vs:
+                rep.error(f"clip {cid}: voiceover end_seconds must be after start_seconds")
+            if vs < c["start_seconds"] - TIME_TOLERANCE or ve > c["end_seconds"] + TIME_TOLERANCE:
+                rep.error(f"clip {cid}: voiceover {vs:g}–{ve:g}s falls outside its clip ({c['start_seconds']:g}–{c['end_seconds']:g}s)")
+            if vs < prev_end - TIME_TOLERANCE:
+                rep.error(f"clip {cid}: voiceover starts at {vs:g}s, before the previous segment ends ({prev_end:g}s)")
+            prev_end = max(prev_end, ve)
+            text = vo["text"].strip()
+            if not text:
+                rep.warn(f"clip {cid}: no narration over this clip")
+            else:
+                need, window = nar.estimate_seconds(text, language), ve - vs
+                if need > window + 0.5:
+                    rep.error(f"clip {cid}: narration needs about {need:g}s but its window is {window:g}s — shorten it")
+                elif need > window:
+                    rep.warn(f"clip {cid}: narration needs about {need:g}s for a {window:g}s window — no room for a pause")
+            for field in ("visual_prompt", "avatar_expression", "avatar_action", "camera_direction"):
+                for leak in nar.speech_leaks(c[field], texts, allowed):
+                    rep.error(f"clip {cid}: {field} {leak}")
+        first = next((c for c in timeline if c["voiceover"]["text"].strip()), None)
+        last = next((c for c in reversed(timeline) if c["voiceover"]["text"].strip()), None)
+        if first is None:
+            strict("silent_avatar_voiceover: the timeline has no narration")
+        else:
+            vo = first["voiceover"]
+            hook = nar.sentences(vo["text"])[0]
+            hook_end = round(vo["start_seconds"] + nar.estimate_seconds(hook, language), 2)
+            if vo["start_seconds"] > 1.0 + TIME_TOLERANCE:
+                strict(f"hook: narration starts at {vo['start_seconds']:g}s; start it within the first second")
+            if hook_end > nar.HOOK_SECONDS + TIME_TOLERANCE:
+                strict(f"hook: the first sentence ends at about {hook_end:g}s; it must land within the first {nar.HOOK_SECONDS:g} s")
+        cta = (brief or {}).get("campaign", {}).get("cta")
+        if last is not None and cta and nar.normalize(cta) not in nar.normalize(last["voiceover"]["text"]):
+            strict(f"CTA: the last narration segment ({last['clip_id']}) does not contain the brief's CTA “{cta}”")
+        joined = " ".join(texts)
+        if p["script"].strip() and normalize_script(p["script"]) != normalize_script(joined):
+            rep.error("silent_avatar_voiceover: script must be the voice-over segments joined in order (run tools/silent_avatar.py)")
+        if brief:
+            for hit in nar.risky_phrases(joined, [c["claim"] for c in brief["verified_claims"]]):
+                rep.error(f"narration: {hit} is not backed by a verified claim — remove it")
+        for label, lst in (("flow clip", p["flow_prompts"]), ("seedance clip", p.get("seedance_prompts", []))):
+            if not lst:
+                continue
+            by_id = {c["clip_id"]: c for c in timeline}
+            for c in lst:
+                t = by_id.get(c["clip_id"])
+                if t is None:
+                    rep.error(f"{label} {c['clip_id']} is not in the clips timeline")
+                elif abs(t["start_seconds"] - c["start_seconds"]) > TIME_TOLERANCE or abs(t["end_seconds"] - c["end_seconds"]) > TIME_TOLERANCE:
+                    rep.error(f"{label} {c['clip_id']}: times differ from the clips timeline — recompile with tools/silent_avatar.py")
+            missing = sorted(set(by_id) - {c["clip_id"] for c in lst})
+            if missing:
+                rep.error(f"{label}s are missing timeline clip(s) {', '.join(missing)} — recompile with tools/silent_avatar.py")
+
+    for s in p["storyboard"]:
+        if s["dialogue"]:
+            rep.error(f"silent_avatar_voiceover: shot {s['shot_id']} has dialogue — narration lives in clips[].voiceover, not in the storyboard")
+    for label, c in [("flow clip", c) for c in p["flow_prompts"]] + [("seedance clip", c) for c in p.get("seedance_prompts", [])]:
+        if c.get("dialogue"):
+            rep.error(f"silent_avatar_voiceover: {label} {c['clip_id']} has dialogue — the avatar does not speak")
+        for leak in nar.speech_leaks(c["prompt"], texts, allowed):
+            rep.error(f"silent_avatar_voiceover: {label} {c['clip_id']} prompt {leak}")
+        for line in c.get("motion", []):
+            for leak in nar.speech_leaks(line, texts, allowed):
+                rep.error(f"silent_avatar_voiceover: {label} {c['clip_id']} motion {leak}")
+    for q in p["quality_checks"]:
+        if q["check_id"] == "QC08" and "lip" in q["dimension"].lower():
+            rep.warn("QC08 still checks lip-sync; in silent mode it checks that the mouth stays relaxed (see tools/qc.py SILENT_LABELS)")
 
 
 def check_production(path: Path, check_ready: bool = False, root: Path = REPO_ROOT) -> Report:
@@ -465,6 +580,10 @@ def check_production(path: Path, check_ready: bool = False, root: Path = REPO_RO
         for label, c in render_prompts:
             if c.get("dialogue"):
                 rep.error(f"voiceover_showcase: {label} {c['clip_id']} asks the character to speak — narration is a separate audio track")
+    elif pm == "silent_avatar_voiceover":
+        _check_silent(p, brief, check_ready, rep)
+    if pm != "silent_avatar_voiceover" and (p.get("clips") or p.get("audio_strategy")):
+        rep.warn("clips / audio_strategy are only used by silent_avatar_voiceover; this production is " + (pm or "missing performance_mode"))
     if CLAIM_NEEDED in p["script"].upper() or any(CLAIM_NEEDED in (s["dialogue"] or "").upper() for s in shots):
         (rep.error if check_ready else rep.warn)("script contains [CLAIM NEEDED] — verify the claim in the brief or remove it")
 
@@ -548,9 +667,22 @@ def check_production(path: Path, check_ready: bool = False, root: Path = REPO_RO
             rep.error("not ready: no quality_checks to evaluate the render against")
         if character is not None and character["status"] != "active":
             rep.error(f"not ready: character {cid!r} has status {character['status']!r} (needs 'active')")
+        # A plan may carry prompts for both providers. A missing first frame that only the other
+        # provider uses does not block rendering with this one.
+        def _uses(lst: List[dict]) -> set:
+            out = set()
+            for c in lst:
+                out.update(c.get("ingredients", []) + c.get("reference_images", []))
+                out.update(x for x in (c.get("start_frame"), c.get("end_frame"), c.get("first_frame")) if x)
+            return out
+        active = _uses(clips if provider == "google_flow" else sd_clips)
+        other = _uses(sd_clips if provider == "google_flow" else clips)
         for a in p["reference_assets"]:
             if not (root / a["path"]).exists():
-                rep.error(f"not ready: asset file {a['path']} is missing on disk")
+                if a["kind"] in ("start_frame", "end_frame") and a["path"] in other and a["path"] not in active:
+                    rep.warn(f"{a['path']} is missing; it is only needed to render with the other provider")
+                else:
+                    rep.error(f"not ready: asset file {a['path']} is missing on disk")
         if brief and brief["is_sample"]:
             rep.warn("brief is sample data — internal test render only, never deliver")
     return rep

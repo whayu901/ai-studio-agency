@@ -1,6 +1,6 @@
 ---
 id: audio-director
-version: 0.1.0
+version: 0.2.0
 status: active
 used_for: audio plan per performance mode (Audio Director)
 inputs:
@@ -19,6 +19,13 @@ Included automatically with the prompt-compiler prompt.
 
 ### Audio plan (performance mode: `{{PERFORMANCE_MODE}}`)
 
+- `silent_avatar_voiceover` (default): `audio_strategy` = avatar_speaks false, lip_sync_required
+  false, voiceover_mode `external_postproduction`, generation_audio `none`. The video clips carry
+  no speech, voice-over, music or subtitles (room tone only if the user sets `ambient`). The
+  narration is one timed script (`clips[].voiceover`), exported as `narration-script.md`,
+  recorded by the user or made with an optional external TTS tool using a stock or licensed
+  voice, then mixed with `tools/assemble.py --voiceover … --voiceover-rights … --clip-audio mute`.
+  No paid TTS is required and none is called.
 - `talking_influencer`: dialogue spoken on camera, in the brief's language. If the provider
   config does not say `supports_spoken_dialogue: true`, write the clip so it still works muted and
   note that the same script can be added as a voice-over in editing.

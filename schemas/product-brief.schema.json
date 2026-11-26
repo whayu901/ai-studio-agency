@@ -100,7 +100,7 @@
         "aspect_ratio": { "enum": ["9:16", "16:9", "1:1", "4:5"] },
         "visual_style": { "type": "string", "minLength": 1 },
         "preferred_character_id": { "type": ["string", "null"] },
-        "performance_mode": { "enum": ["talking_influencer", "fashion_showcase", "voiceover_showcase"], "description": "talking_influencer = speaks to camera; fashion_showcase = no dialogue; voiceover_showcase = no on-camera speech, separate narration." },
+        "performance_mode": { "enum": ["silent_avatar_voiceover", "talking_influencer", "fashion_showcase", "voiceover_showcase"], "description": "silent_avatar_voiceover (default) = the avatar never speaks on camera and no lip-sync is generated; narration is a separate, timestamped track added in post-production. talking_influencer = speaks to camera; fashion_showcase = no dialogue; voiceover_showcase = legacy voice-over mode (use silent_avatar_voiceover for new work)." },
         "video_provider": { "enum": ["google_flow", "seedance"], "description": "Where a person renders the clips by hand." }
       }
     },

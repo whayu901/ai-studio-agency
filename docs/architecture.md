@@ -72,7 +72,7 @@ any active state → FAILED → (retry) the exact state it failed in
   "idempotency_key": "<job>:<event>:v<job version>",
   "job_id": "…", "campaign_id": "…", "character_id": "female_02",
   "creation_mode": "original | reference_guided",
-  "performance_mode": "talking_influencer | fashion_showcase | voiceover_showcase",
+  "performance_mode": "silent_avatar_voiceover (default) | talking_influencer | fashion_showcase | voiceover_showcase",
   "provider": "google_flow | seedance", "ai_mode": "mock | manual | anthropic",
   "product": { "name": "…", "category": "…", "verified_claim_count": 1 },
   "script": { "source": "custom | ai_generated", "exact": true, "language": "id" },

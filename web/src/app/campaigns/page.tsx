@@ -5,7 +5,7 @@ import { Badge, Empty, ErrorBox, Loading } from "@/components/ui";
 import { fmtDate } from "@/lib/client";
 import { useData } from "@/lib/useData";
 
-const PM: Record<string, string> = { talking_influencer: "Talking", fashion_showcase: "Showcase", voiceover_showcase: "Voice-over" };
+const PM: Record<string, string> = { silent_avatar_voiceover: "Silent + VO", talking_influencer: "Talking", fashion_showcase: "Showcase", voiceover_showcase: "Voice-over" };
 
 export default function CampaignsPage() {
   const { data, error, loading, reload } = useData<any>("/api/campaigns");

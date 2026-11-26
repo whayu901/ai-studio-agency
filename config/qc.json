@@ -7,19 +7,20 @@
     "applies_to lists the performance modes a category is used in; elsewhere it is N/A. Edit weights and minimums here; ids QC01-QC10 match tools/qc.py."
   ],
   "categories": [
-    { "check_id": "QC01", "label": "Facial identity consistency", "min_pass": 4, "weight": 2, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC02", "label": "Wardrobe consistency", "min_pass": 4, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC11", "label": "Character distinguishing details (tattoos, accessories)", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC03", "label": "Natural body motion", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC04", "label": "Natural hand movement", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC05", "label": "Product geometry consistency", "min_pass": 4, "weight": 2, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC12", "label": "Product interaction realism", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC13", "label": "Background stability", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC06", "label": "Camera realism", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC14", "label": "Audio quality", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "voiceover_showcase"] },
+    { "check_id": "QC01", "label": "Facial identity consistency", "min_pass": 4, "weight": 2, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC02", "label": "Wardrobe consistency", "min_pass": 4, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC11", "label": "Character distinguishing details (tattoos, accessories)", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC03", "label": "Natural body motion", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC04", "label": "Natural hand movement", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC05", "label": "Product geometry consistency", "min_pass": 4, "weight": 2, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC12", "label": "Product interaction realism", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC13", "label": "Background stability", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC06", "label": "Camera realism", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC14", "label": "Audio quality", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer", "voiceover_showcase", "silent_avatar_voiceover"] },
     { "check_id": "QC07", "label": "Dialogue accuracy vs script", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer"] },
     { "check_id": "QC08", "label": "Lip synchronization", "min_pass": 3, "weight": 1, "applies_to": ["talking_influencer"] },
-    { "check_id": "QC09", "label": "Visual artifacts (warping, flicker, extra limbs)", "min_pass": 4, "weight": 2, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] },
-    { "check_id": "QC10", "label": "Commercial-use clearance", "min_pass": 5, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase"] }
+    { "check_id": "QC15", "label": "Silent avatar: mouth relaxed, no speech-like movement", "min_pass": 4, "weight": 1, "applies_to": ["silent_avatar_voiceover"] },
+    { "check_id": "QC09", "label": "Visual artifacts (warping, flicker, extra limbs)", "min_pass": 4, "weight": 2, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] },
+    { "check_id": "QC10", "label": "Commercial-use clearance", "min_pass": 5, "weight": 1, "applies_to": ["talking_influencer", "fashion_showcase", "voiceover_showcase", "silent_avatar_voiceover"] }
   ]
 }

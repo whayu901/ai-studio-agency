@@ -1,6 +1,6 @@
 ---
 id: seedance
-version: 0.1.0
+version: 0.2.0
 status: active
 used_for: compiling an approved storyboard into per-clip Seedance / Dreamina prompts (manual rendering)
 inputs:
@@ -47,6 +47,10 @@ Provider config:
    line.
 5. Dialogue only for `talking_influencer`, and only the script's own words. Spoken dialogue
    support is unverified unless the config says `true`.
+   For `silent_avatar_voiceover` (the default), do not write these prompts by hand: run
+   `python3 tools/silent_avatar.py <production.json>`, which compiles them from `clips[]` with
+   `dialogue: null`, a closed-mouth silent direction, and no narration, music or subtitles in
+   the prompt. The narration is exported separately.
 6. `continuity`: for every clip after the first, the end state of the previous clip and what must
    carry over (wardrobe, hair, product side and strap position, setting, light).
 7. Use only this character's images. Never another character's.

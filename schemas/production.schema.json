@@ -26,11 +26,12 @@
     "human_review"
   ],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": { "enum": ["1.0", "1.1"], "description": "1.1 adds audio_strategy and clips (silent avatar + separate voice-over); silent_avatar_voiceover needs 1.1." },
     "job_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
     "mode": { "enum": ["original", "reference_guided"] },
-    "performance_mode": { "enum": ["talking_influencer", "fashion_showcase", "voiceover_showcase"], "description": "talking_influencer = speaks to camera; fashion_showcase = no dialogue; voiceover_showcase = no on-camera speech, separate narration." },
+    "performance_mode": { "enum": ["silent_avatar_voiceover", "talking_influencer", "fashion_showcase", "voiceover_showcase"], "description": "silent_avatar_voiceover (default) = the avatar never speaks on camera and no lip-sync is generated; narration is a separate, timestamped track added in post-production. talking_influencer = speaks to camera; fashion_showcase = no dialogue; voiceover_showcase = legacy voice-over mode (use silent_avatar_voiceover for new work)." },
     "video_provider": { "enum": ["google_flow", "seedance"], "description": "Where a person renders the clips by hand." },
+    "audio_strategy": { "$ref": "#/$defs/audioStrategy" },
     "character_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" },
     "brief": { "type": "string", "description": "Repo-relative path to the brief JSON." },
     "reference_video_manifest": {
@@ -65,6 +66,11 @@
       "items": { "type": "string" }
     },
     "storyboard": { "type": "array", "items": { "$ref": "#/$defs/shot" } },
+    "clips": {
+      "type": "array",
+      "description": "Master timeline (schema 1.1): one entry per generated clip with provider-neutral visual direction and the narration segment that plays over it. tools/silent_avatar.py compiles flow_prompts / seedance_prompts from it.",
+      "items": { "$ref": "#/$defs/timelineClip" }
+    },
     "character_consistency": { "$ref": "#/$defs/stringList" },
     "flow_prompts": { "type": "array", "items": { "$ref": "#/$defs/flowPrompt" } },
     "seedance_prompts": { "type": "array", "items": { "$ref": "#/$defs/seedancePrompt" } },
@@ -190,6 +196,49 @@
         "avoid": { "$ref": "#/$defs/stringList" },
         "dialogue": { "type": ["string", "null"] },
         "continuity_from": { "type": ["string", "null"], "pattern": "^C[0-9]{2,3}$" },
+        "notes": { "type": "string" }
+      }
+    },
+    "audioStrategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["avatar_speaks", "lip_sync_required", "voiceover_mode", "generation_audio"],
+      "properties": {
+        "avatar_speaks": { "type": "boolean" },
+        "lip_sync_required": { "type": "boolean" },
+        "voiceover_mode": { "enum": ["external_postproduction", "none"], "description": "external_postproduction = narration recorded or synthesised outside the video model and mixed in editing." },
+        "generation_audio": { "enum": ["none", "ambient"], "description": "What the video model may generate. none (default) = silent clips; ambient = room tone only, set explicitly." },
+        "narration_source": { "enum": ["self_recorded", "external_tts", "undecided"], "description": "Who voices the narration. external_tts is optional and never called by the studio." },
+        "language": { "type": "string" },
+        "notes": { "type": "string" }
+      }
+    },
+    "voiceoverSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "start_seconds", "end_seconds", "delivery_style"],
+      "properties": {
+        "text": { "type": "string", "description": "Narration for this window. Never sent to the video model." },
+        "start_seconds": { "$ref": "#/$defs/seconds" },
+        "end_seconds": { "$ref": "#/$defs/seconds" },
+        "delivery_style": { "type": "string" },
+        "estimated_seconds": { "type": "number", "minimum": 0, "description": "Speech-length estimate filled in by tools/silent_avatar.py." }
+      }
+    },
+    "timelineClip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clip_id", "start_seconds", "end_seconds", "visual_prompt", "avatar_expression", "avatar_action", "camera_direction", "voiceover"],
+      "properties": {
+        "clip_id": { "type": "string", "pattern": "^C[0-9]{2,3}$" },
+        "beat": { "enum": ["hook", "intro", "selling_point", "demo", "transition", "cta"] },
+        "start_seconds": { "$ref": "#/$defs/seconds" },
+        "end_seconds": { "$ref": "#/$defs/seconds" },
+        "visual_prompt": { "type": "string", "minLength": 1, "description": "Setting, framing, product handling and light. No speech, narration, music or subtitles." },
+        "avatar_expression": { "type": "string", "minLength": 1 },
+        "avatar_action": { "type": "string", "minLength": 1 },
+        "camera_direction": { "type": "string", "minLength": 1 },
+        "voiceover": { "$ref": "#/$defs/voiceoverSegment" },
         "notes": { "type": "string" }
       }
     },

@@ -1,6 +1,6 @@
 ---
 id: scriptwriter
-version: 0.2.0
+version: 0.3.0
 status: active
 used_for: Stage 2 of the step-by-step workflow
 inputs:
@@ -71,6 +71,11 @@ Duration: `{{DURATION_SECONDS}}` s. Flow config:
   and leave the decision to the user; the validator rejects any difference. Only when
   `exact_script` is `false` may you trim it to fit, and then list exactly what you cut.
 - **Performance mode** (`performance_mode` in the production):
+  - `silent_avatar_voiceover` (default): the script is the narration only; the avatar never
+    speaks. Write it as timed `clips[].voiceover` segments with
+    `prompts/silent-avatar-voiceover.md` (3-second hook, intro, verified selling points,
+    demonstration, transitions, CTA) and leave shot `dialogue` null; `tools/silent_avatar.py`
+    sets `script` from the segments.
   - `talking_influencer`: the character says the script to camera; split it into lines per shot.
   - `voiceover_showcase`: the script is narration recorded separately. The character does not
     speak on camera; put each line in the shot's `dialogue` only to time it, and note "VO".

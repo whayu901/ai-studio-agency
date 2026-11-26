@@ -2,12 +2,15 @@
 """Create an empty DRAFT production for a job, ready for the step-by-step prompts.
 
     python3 tools/new_production.py --job tumbler-01 --brief briefs/demo-001/brief.json --character female_02
+    python3 tools/new_production.py --job bag-talk-01 --brief briefs/x/brief.json --performance-mode talking_influencer
     python3 tools/new_production.py --job ref-ad-01 --brief briefs/x/brief.json --character female_01 \\
         --mode reference_guided --manifest outputs/analysis/ref01/manifest.json
 
 Writes outputs/<job>/production.json with status DRAFT, the brief's duration, aspect ratio
-and style, the product images as reference assets, and the standard QC checks. The tool
-never overwrites an existing production.
+and style, the product images as reference assets, and the standard QC checks. The performance mode comes from --performance-mode, else the
+brief, else the default silent_avatar_voiceover (the avatar never speaks; narration is a separate
+track, schema 1.1 with audio_strategy and an empty clips[] timeline). The tool never overwrites an
+existing production.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
+import narration as nar
 import validate
 from qc import default_quality_checks
 
@@ -37,7 +41,8 @@ def _rel(path: Path, root: Path) -> str:
 
 
 def scaffold(job: str, brief_path: Path, character_id: Optional[str], mode: str = "original",
-             manifest: Optional[Path] = None, root: Path = validate.REPO_ROOT) -> Path:
+             manifest: Optional[Path] = None, root: Path = validate.REPO_ROOT,
+             performance_mode: Optional[str] = None) -> Path:
     if not JOB_RE.match(job):
         raise ScaffoldError("--job must be lowercase letters, digits and dashes, e.g. tumbler-01")
     brief_path = brief_path if brief_path.is_absolute() else root / brief_path
@@ -73,10 +78,15 @@ def scaffold(job: str, brief_path: Path, character_id: Optional[str], mode: str 
 
     rights = "internal_test_only" if brief["is_sample"] else "unknown"
     d = brief["deliverable"]
+    pm = performance_mode or d.get("performance_mode") or nar.DEFAULT_PERFORMANCE_MODE
+    if pm not in validate.PERFORMANCE_MODES:
+        raise ScaffoldError(f"--performance-mode must be one of {', '.join(validate.PERFORMANCE_MODES)}")
+    silent = pm == nar.SILENT_MODE
     production = {
-        "schema_version": "1.0",
+        "schema_version": "1.1" if silent else "1.0",
         "job_id": job,
         "mode": mode,
+        "performance_mode": pm,
         "character_id": character_id,
         "brief": _rel(brief_path, root),
         "reference_video_manifest": manifest_rel,
@@ -88,15 +98,20 @@ def scaffold(job: str, brief_path: Path, character_id: Optional[str], mode: str 
         "script": "",
         "claims_used": [],
         "storyboard": [],
+        **({"clips": []} if silent else {}),
         "character_consistency": [],
         "flow_prompts": [],
         "reference_assets": [
             {"path": p, "kind": "product_image", "character_id": None, "rights_basis": rights} for p in brief["product_images"]
         ],
-        "quality_checks": default_quality_checks(is_sample=brief["is_sample"]),
+        "quality_checks": default_quality_checks(is_sample=brief["is_sample"], performance_mode=pm),
         "status": "DRAFT",
         "human_review": {"required": True, "reviewer": None, "approved_on": None, "notes": ""},
     }
+    if silent:
+        production["audio_strategy"] = {**nar.DEFAULT_AUDIO_STRATEGY, "language": brief["script"]["language"]}
+    if d.get("video_provider"):
+        production["video_provider"] = d["video_provider"]
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(production, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     rep = validate.check_production(out_path, root=root)
@@ -105,6 +120,13 @@ def scaffold(job: str, brief_path: Path, character_id: Optional[str], mode: str 
         raise ScaffoldError("generated production failed validation:\n  " + "\n  ".join(rep.errors))
     return out_path
 
+
+NEXT_STEPS_SILENT = """\
+Silent avatar + voice-over (default). Next steps (ask Claude Code):
+  1. Follow prompts/creative-director.md for job {job}   -> pick a concept
+  2. Follow prompts/silent-avatar-voiceover.md for {path}  -> clips[] timeline + Indonesian narration
+  3. python3 tools/silent_avatar.py {path}
+     (compiles Google Flow + Seedance prompts, validates, exports narration-script.md separately)"""
 
 NEXT_STEPS = """\
 Next steps (ask Claude Code, one at a time):
@@ -125,9 +147,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--character", default=None, help="character id (default: brief's preferred_character_id)")
     ap.add_argument("--mode", choices=("original", "reference_guided"), default="original")
     ap.add_argument("--manifest", type=Path, default=None, help="frame manifest (reference_guided only)")
+    ap.add_argument("--performance-mode", choices=validate.PERFORMANCE_MODES, default=None,
+                    help="default: the brief's deliverable.performance_mode, else silent_avatar_voiceover")
     args = ap.parse_args(argv)
     try:
-        path = scaffold(args.job, args.brief, args.character, args.mode, args.manifest)
+        path = scaffold(args.job, args.brief, args.character, args.mode, args.manifest, performance_mode=args.performance_mode)
     except ScaffoldError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -135,7 +159,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"Created {rel} (status DRAFT)")
     if any(a["rights_basis"] == "unknown" for a in json.loads(path.read_text())["reference_assets"]):
         print("Note: product images have rights_basis 'unknown' — set owned/licensed/written_permission before rendering.")
-    print(NEXT_STEPS.format(job=args.job, path=rel))
+    silent = json.loads(path.read_text())["performance_mode"] == nar.SILENT_MODE
+    print((NEXT_STEPS_SILENT if silent else NEXT_STEPS).format(job=args.job, path=rel))
     return 0
 
 

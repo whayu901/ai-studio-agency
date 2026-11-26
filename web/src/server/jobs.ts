@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { SILENT_MODE, silentAudioStrategy } from "./pipeline/motion";
 import { AppError, badRequest, conflict, forbidden, notFound, unprocessable } from "./errors";
 import { readJsonFile, repoPath, sha256File, writeJsonFile } from "./files";
 import { loadCharacters, readProduction, type Json } from "./pipeline/context";
@@ -59,12 +60,14 @@ export async function createJob(campaignId: string, aiMode: Job["ai_mode"], acto
   if (findJob(jobId) || fs.existsSync(repoPath(productionRel(jobId)))) throw conflict(`job ${jobId} already exists`);
 
   writeJsonFile(repoPath(jobBriefRel(jobId)), brief);
+  const silent = input.performance_mode === SILENT_MODE;
   const production = {
-    schema_version: "1.0",
+    schema_version: silent ? "1.1" : "1.0",
     job_id: jobId,
     mode: input.creation_mode,
     performance_mode: input.performance_mode,
     video_provider: input.video_provider,
+    ...(silent ? { audio_strategy: silentAudioStrategy(input.language) } : {}),
     character_id: input.character_id,
     brief: jobBriefRel(jobId),
     reference_video_manifest: input.creation_mode === "reference_guided" ? `outputs/${jobId}/reference/manifest.json` : null,
@@ -76,6 +79,7 @@ export async function createJob(campaignId: string, aiMode: Job["ai_mode"], acto
     script: "",
     claims_used: [],
     storyboard: [],
+    ...(silent ? { clips: [] } : {}),
     character_consistency: [],
     flow_prompts: [],
     seedance_prompts: [],

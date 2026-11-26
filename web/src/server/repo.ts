@@ -120,7 +120,7 @@ export interface Job {
   campaign_id: string;
   character_id: string;
   creation_mode: "original" | "reference_guided";
-  performance_mode: "talking_influencer" | "fashion_showcase" | "voiceover_showcase";
+  performance_mode: "silent_avatar_voiceover" | "talking_influencer" | "fashion_showcase" | "voiceover_showcase";
   video_provider: "google_flow" | "seedance";
   ai_mode: "mock" | "manual" | "anthropic";
   state: JobState;

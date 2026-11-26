@@ -8,7 +8,7 @@ export const ID_RE = /^[a-z0-9][a-z0-9-]{1,63}$/;
 export const CHARACTER_RE = /^[a-z][a-z0-9_]{1,39}$/;
 
 export const CreationMode = z.enum(["original", "reference_guided"]);
-export const PerformanceMode = z.enum(["talking_influencer", "fashion_showcase", "voiceover_showcase"]);
+export const PerformanceMode = z.enum(["silent_avatar_voiceover", "talking_influencer", "fashion_showcase", "voiceover_showcase"]);
 export const VideoProvider = z.enum(["google_flow", "seedance"]);
 export const AiMode = z.enum(["mock", "manual", "anthropic"]);
 export const AspectRatio = z.enum(["9:16", "16:9", "1:1", "4:5"]);
@@ -25,7 +25,7 @@ export const CampaignInput = z
   .object({
     name: req(120),
     creation_mode: CreationMode,
-    performance_mode: PerformanceMode,
+    performance_mode: PerformanceMode.default("silent_avatar_voiceover"),
     video_provider: VideoProvider.default("google_flow"),
     character_id: z.string().regex(CHARACTER_RE, "invalid character id"),
     is_test: z.boolean().default(false),

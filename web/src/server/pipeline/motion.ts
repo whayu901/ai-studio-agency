@@ -2,7 +2,16 @@
  * Natural Motion Director and Audio Director (deterministic modules). Text prompts guide motion;
  * they do not control it exactly, so every line here is phrased as direction, not a guarantee.
  */
-export type PerformanceMode = "talking_influencer" | "fashion_showcase" | "voiceover_showcase";
+export type PerformanceMode = "silent_avatar_voiceover" | "talking_influencer" | "fashion_showcase" | "voiceover_showcase";
+
+/** The default for new campaigns and jobs: the avatar never speaks; narration is a separate track. */
+export const DEFAULT_PERFORMANCE_MODE: PerformanceMode = "silent_avatar_voiceover";
+export const SILENT_MODE: PerformanceMode = "silent_avatar_voiceover";
+
+/** production.audio_strategy for the silent mode (schema 1.1). Mirrors tools/narration.py. */
+export function silentAudioStrategy(language: string) {
+  return { avatar_speaks: false, lip_sync_required: false, voiceover_mode: "external_postproduction", generation_audio: "none", narration_source: "undecided", language };
+}
 
 const COMMON = [
   "Every movement has a reason: she reaches for, lifts, turns or adjusts something; no idle choreography.",
@@ -14,6 +23,11 @@ const COMMON = [
 ];
 
 const BY_MODE: Record<PerformanceMode, string[]> = {
+  silent_avatar_voiceover: [
+    "She never speaks: lips stay relaxed and closed, or in a soft closed-mouth smile; no lip-sync.",
+    "Natural blinks and small, real facial expressions; the face is never frozen or motionless.",
+    "Subtle posture changes and one clear product action per narration segment; useful product angles.",
+  ],
   talking_influencer: [
     "Speaks to the lens in a relaxed, conversational way, with natural pauses between sentences.",
     "Small head tilts and hand gestures on stressed words; gestures end before the next line.",
@@ -36,6 +50,15 @@ export function motionDirection(mode: PerformanceMode): string[] {
 }
 
 export function audioDirection(mode: PerformanceMode, language: string, supportsDialogue: boolean | null): { plan: string; notes: string[] } {
+  if (mode === "silent_avatar_voiceover") {
+    return {
+      plan: "silent_avatar_voiceover",
+      notes: [
+        `Narration (${language}) is a separate track: exports/narration-script.md with timed segments. Record it yourself or use an optional external TTS tool with a stock or licensed voice; no voice cloning of real people.`,
+        "Clips are generated without speech, voice-over, music or subtitles; mix the narration with assemble.py --voiceover … --clip-audio mute.",
+      ],
+    };
+  }
   if (mode === "fashion_showcase") {
     return { plan: "music_only", notes: ["No dialogue is generated.", "Add licensed background music in editing (record the licence); none is chosen automatically."] };
   }

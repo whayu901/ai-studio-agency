@@ -9,7 +9,7 @@ import { env } from "./env";
 import { conflict, notFound } from "./errors";
 import { repoPath, sha256File, writeJsonFile, writeTextFile } from "./files";
 import { loadContext, type Json } from "./pipeline/context";
-import { imagePromptsRel, renderSheetRel, scriptNotesRel, productionExtrasRel } from "./pipeline/stages";
+import { exportsRel, imagePromptsRel, renderSheetRel, scriptNotesRel, productionExtrasRel } from "./pipeline/stages";
 import { service } from "./python";
 import { providerSummary } from "./providers/video";
 import {
@@ -70,9 +70,15 @@ export async function buildPackage(jobId: string, actor: Actor) {
   copyIf(scriptNotesRel(jobId), "script-notes.json");
   copyIf(productionExtrasRel(jobId), "prompts/motion-and-audio.json");
   if (job.analysis_path) copyIf(job.analysis_path, "reference-analysis.json");
+  if (job.performance_mode === "silent_avatar_voiceover") {
+    // Silent avatar: the narration and each provider's prompts are separate files (tools/silent_avatar.py).
+    fs.mkdirSync(path.join(dir, "narration"), { recursive: true });
+    for (const f of ["narration-script.md", "narration.json", "narration.srt"]) copyIf(`${exportsRel(jobId)}/${f}`, `narration/${f}`);
+    for (const f of ["google-flow-prompts.md", "seedance-prompts.md"]) copyIf(`${exportsRel(jobId)}/${f}`, `prompts/${f}`);
+  }
 
   const lang = ctx.brief.script.language;
-  writeTextFile(path.join(dir, "script.md"), `# Approved script (${lang})\n\n${TEST}\n\n${p.script || "(no dialogue — " + job.performance_mode + ")"}\n\nClaims used (verbatim from the brief):\n${(p.claims_used as string[]).map((c) => `- ${c}`).join("\n") || "- none"}\n`);
+  writeTextFile(path.join(dir, "script.md"), `# Approved ${job.performance_mode === "silent_avatar_voiceover" ? "narration — voice-over track, not spoken on camera" : "script"} (${lang})\n\n${TEST}\n\n${p.script || "(no dialogue — " + job.performance_mode + ")"}\n\nClaims used (verbatim from the brief):\n${(p.claims_used as string[]).map((c) => `- ${c}`).join("\n") || "- none"}\n`);
   add("script.md");
   writeJsonFile(path.join(dir, "storyboard.json"), { job_id: jobId, storyboard: p.storyboard, continuity: p.continuity ?? [] });
   add("storyboard.json");

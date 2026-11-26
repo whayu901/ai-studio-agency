@@ -1,6 +1,6 @@
 ---
 id: google-flow
-version: 0.2.0
+version: 0.3.0
 status: active
 used_for: compiling an approved storyboard into per-clip Google Flow prompts
 inputs:
@@ -39,6 +39,15 @@ visual.
 ```json
 {{FLOW_CONFIG}}
 ```
+
+### 0. Silent avatar + voice-over (the default mode)
+
+If `performance_mode` is `silent_avatar_voiceover`, do **not** write Flow prompts by hand. They
+are compiled from `clips[]` by `python3 tools/silent_avatar.py <production.json>` (see
+`prompts/silent-avatar-voiceover.md`). In that mode the avatar never speaks: no dialogue, no
+quoted lines, no lip-sync, no narration, music or subtitles in any prompt, and `dialogue` is
+always `null`. The narration is exported separately as `narration-script.md`. The rest of this
+prompt applies to the other performance modes.
 
 ### 1. Respect the user's configuration
 
@@ -83,7 +92,7 @@ Write in this order:
 4. **Product:** how it is held, which side faces the camera, and "keep the product's exact shape,
    colour and label from the product image".
 5. **Setting and light:** a specific place, time of day and light direction.
-6. **Dialogue (if any):** `She says to camera: "…"`. Keep it short and natural. One line per
+6. **Dialogue (talking_influencer only):** `She says to camera: "…"`. Keep it short and natural. One line per
    clip is the most reliable.
 7. **Sound (if the model makes audio):** room tone or ambience; no music unless the brief asks.
 8. **Realism:** "natural skin texture, realistic hands, true-to-life smartphone colour, slight

@@ -8,12 +8,14 @@
  *  - never describes the character beyond physical_description (null → "the woman in the reference images");
  *  - uses only verified_claims, word for word; never prohibited_claims;
  *  - a custom script in exact mode is copied verbatim;
- *  - fashion_showcase has no dialogue, voiceover_showcase has no on-camera speech.
+ *  - fashion_showcase has no dialogue, voiceover_showcase has no on-camera speech;
+ *  - silent_avatar_voiceover (default): no dialogue anywhere in the visuals; the script is timed
+ *    narration in clips[].voiceover, and tools/silent_avatar.py compiles the provider prompts.
  */
 import { splitClips, round, type ClipPlan } from "./clips";
 import type { Json } from "./context";
-import { audioDirection, motionDirection, type PerformanceMode } from "./motion";
-import { countWords, rateFor, sentences, CLIP_EDGE_SILENCE } from "./speech";
+import { audioDirection, motionDirection, silentAudioStrategy, SILENT_MODE, type PerformanceMode } from "./motion";
+import { countWords, planNarration, rateFor, sentences, CLIP_EDGE_SILENCE } from "./speech";
 
 export const MOCK_ENGINE_VERSION = "0.1.0";
 
@@ -146,6 +148,7 @@ export function mockScript(brief: Json, mode: PerformanceMode, durationSeconds: 
     return { script: text, claims_used: used, notes };
   }
   if (mode === "fashion_showcase") return { script: "", claims_used: [], notes: ["Fashion showcase: no dialogue. CTA goes on screen in editing."] };
+  if (mode === SILENT_MODE) return silentScript(brief, durationSeconds, clipCount);
 
   const rate = rateFor(lang);
   const budget = Math.floor(Math.max(0, durationSeconds - CLIP_EDGE_SILENCE * clipCount) * rate);
@@ -168,6 +171,65 @@ export function mockScript(brief: Json, mode: PerformanceMode, durationSeconds: 
   return { script: lines.join(" "), claims_used: used, notes };
 }
 
+/**
+ * Silent avatar narration: hook (first 3 s), product introduction, verified claims word for word,
+ * CTA in the last clip. Sentences are planned per clip so every segment fits its window.
+ */
+function silentScript(brief: Json, durationSeconds: number, clipCount: number): ScriptResult {
+  const lang: string = brief.script.language;
+  const id = lang.startsWith("id");
+  const name = shortName(brief);
+  const claims: string[] = brief.verified_claims.map((c: Json) => c.claim);
+  const lines = [id ? "Coba lihat ini." : "Take a look at this.", id ? `Kenalin, ${name}.` : `Meet the ${name}.`, ...claims.map(sentence), sentence(brief.campaign.cta).replace(/\.$/, "!")];
+  const n = Math.max(1, clipCount);
+  const len = durationSeconds / n;
+  const clips = Array.from({ length: n }, (_, i) => ({ clip_id: `C${String(i + 1).padStart(2, "0")}`, start_seconds: round(i * len), end_seconds: i === n - 1 ? round(durationSeconds) : round((i + 1) * len) }));
+  const { segments, dropped } = planNarration(lines, clips, lang);
+  const kept = segments.flatMap((s) => s.sentences);
+  const used = claims.filter((c) => kept.includes(sentence(c)));
+  const notes = [
+    `Template narration (mock engine) for a silent avatar: ${kept.length} sentence(s) over ${n} clip(s), hook first, CTA in the last clip.`,
+    "The avatar never speaks; this text is recorded or synthesised separately and mixed in editing.",
+  ];
+  if (dropped.length) notes.push(`Left out to fit the timing: ${dropped.join(" ")}`);
+  return { script: kept.join(" "), claims_used: used, notes };
+}
+
+/** Silent avatar timeline: one entry per clip, visual direction from the storyboard, narration planned per clip. */
+export function silentTimeline(brief: Json, production: Json): Json[] {
+  const shots: Json[] = production.storyboard;
+  const ids = [...new Set(shots.map((s) => s.clip_id as string))];
+  const spans = ids.map((id) => {
+    const ss = shots.filter((s) => s.clip_id === id);
+    return { clip_id: id, start_seconds: ss[0].start_seconds as number, end_seconds: ss[ss.length - 1].end_seconds as number, shots: ss };
+  });
+  const lang: string = brief.script.language;
+  const { segments, dropped } = planNarration(sentences(production.script ?? ""), spans, lang);
+  // Never lose words silently: anything that did not fit goes to the last segment, and the validator says it is too long.
+  if (dropped.length && segments.length) segments[segments.length - 1].sentences.push(...dropped);
+  const beats = (i: number) => (i === 0 ? "hook" : i === spans.length - 1 ? "cta" : "demo");
+  return spans.map((c, i) => {
+    const s0 = c.shots[0];
+    const seg = segments[i];
+    return {
+      clip_id: c.clip_id,
+      beat: spans.length === 1 ? "hook" : beats(i),
+      start_seconds: c.start_seconds,
+      end_seconds: c.end_seconds,
+      visual_prompt: `${s0.framing}. ${s0.setting}. ${s0.lighting}. ${s0.product_visibility}`,
+      avatar_expression: [...new Set(c.shots.map((s) => s.facial_expression as string))].join(", then "),
+      avatar_action: c.shots.map((s) => `${round(s.start_seconds - c.start_seconds)}–${round(s.end_seconds - c.start_seconds)} s: ${s.action}`).join(". "),
+      camera_direction: s0.camera_movement,
+      voiceover: {
+        text: seg.sentences.join(" "),
+        start_seconds: seg.start_seconds,
+        end_seconds: seg.end_seconds,
+        delivery_style: i === 0 ? "Bright and curious; quick hook" : i === spans.length - 1 ? "Warm and inviting; small pause before the call to action" : "Friendly and conversational",
+      },
+    };
+  });
+}
+
 // ----------------------------------------------------------------------------- storyboard
 
 const PURPOSES = ["demo", "benefit", "demo", "benefit", "demo", "benefit"];
@@ -183,7 +245,7 @@ export function mockStoryboard(brief: Json, character: Json, mode: PerformanceMo
     const cuts = n === 3 ? [0, 0.31, 0.69, 1] : [0, 0.5, 1];
     for (let i = 0; i < n; i++) shots.push({ clip: c, start: round(c.start_seconds + cuts[i] * len), end: i === n - 1 ? c.end_seconds : round(c.start_seconds + cuts[i + 1] * len) });
   }
-  const lines = mode === "fashion_showcase" ? [] : sentences(script);
+  const lines = mode === "fashion_showcase" || mode === SILENT_MODE ? [] : sentences(script);
   const dialogueFor = (j: number): string | null => {
     if (!lines.length) return null;
     const S = shots.length;
@@ -219,7 +281,7 @@ export function mockStoryboard(brief: Json, character: Json, mode: PerformanceMo
       action,
       gestures: "Relaxed hands; fingers wrap the product's handle or strap with real contact",
       facial_expression: purpose === "hook" ? "Bright, open smile" : "Relaxed, natural smile",
-      dialogue: mode === "fashion_showcase" ? null : dialogue,
+      dialogue: mode === "fashion_showcase" || mode === SILENT_MODE ? null : dialogue,
       on_screen_text: purpose === "cta" && mode !== "talking_influencer" ? `${brief.campaign.cta} (added in editing)` : null,
       product_visibility: `${name} fully in frame; must match: ${visual.slice(0, 2).join("; ")}`,
       transition_out: lastInClip ? (j === shots.length - 1 ? "End" : "Cut to next clip") : "Continuous (no cut)",
@@ -251,6 +313,9 @@ export interface CompiledPrompts {
   image_prompts: Json[];
   audio: { plan: string; notes: string[] };
   motion: string[];
+  /** silent_avatar_voiceover only: the master timeline; provider prompts are compiled from it by tools/silent_avatar.py. */
+  clips?: Json[];
+  audio_strategy?: Json;
 }
 
 export function mockCompile(args: {
@@ -384,6 +449,13 @@ export function mockCompile(args: {
       });
     }
   });
+  if (mode === SILENT_MODE) {
+    // Provider prompts, first-frame prompts and start-frame assets come from the Python compiler.
+    return {
+      character_consistency: consistency, reference_assets: assets.filter((a) => a.kind !== "start_frame"), flow_prompts: [], seedance_prompts: [],
+      continuity, image_prompts: [], audio, motion, clips: silentTimeline(brief, production), audio_strategy: silentAudioStrategy(brief.script.language),
+    };
+  }
   return { character_consistency: consistency, reference_assets: assets, flow_prompts: flow, seedance_prompts: seed, continuity, image_prompts: imagePrompts, audio, motion };
 }
 

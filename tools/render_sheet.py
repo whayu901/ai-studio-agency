@@ -44,6 +44,13 @@ def build_sheet(production: dict, flow_config: Optional[dict], blockers: List[st
         f"- Plan status: `{p['status']}`",
         "",
     ]
+    if p.get("performance_mode") == "silent_avatar_voiceover":
+        lines += [
+            "> **Silent avatar + separate voice-over.** She never speaks on camera and nothing is lip-synced. "
+            "Paste the prompts as they are; the narration is not in them. Record or synthesise it from "
+            f"`outputs/{job}/exports/narration-script.md` (made by `tools/silent_avatar.py`) and mix it in editing.",
+            "",
+        ]
     if blockers:
         lines += ["> **NOT READY TO RENDER.** Fix these first, then re-run this tool:", ">"]
         lines += [f"> - {b}" for b in blockers]

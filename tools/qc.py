@@ -35,12 +35,24 @@ MODE_LABELS = {
 }
 
 
-def default_quality_checks(clip_ids: Optional[List[str]] = None, is_sample: bool = False) -> List[dict]:
+# Silent avatar + separate voice-over: nobody speaks on camera, so the speech and lip-sync checks
+# become "narration matches the script" and "mouth stays relaxed". The ids (and CSV columns) stay
+# the same so the experiment log keeps one header.
+SILENT_LABELS = {
+    "QC07": "Narration track matches the script (voice-over, added in editing)",
+    "QC08": "Silent avatar: mouth relaxed, no speech-like movement",
+}
+
+
+def default_quality_checks(clip_ids: Optional[List[str]] = None, is_sample: bool = False,
+                           performance_mode: Optional[str] = None) -> List[dict]:
     """QC entries for a new production. Per-clip checks get clip_id=None until clips exist."""
     out = []
+    silent = performance_mode == "silent_avatar_voiceover"
     for q in STANDARD_QC:
         note = ""
         if q.check_id == "QC10" and is_sample:
             note = "Sample brief: internal test only, can never pass for commercial delivery."
-        out.append({"check_id": q.check_id, "dimension": q.dimension, "clip_id": None, "min_pass_score": q.min_pass_score, "score": None, "notes": note})
+        dimension = SILENT_LABELS.get(q.check_id, q.dimension) if silent else q.dimension
+        out.append({"check_id": q.check_id, "dimension": dimension, "clip_id": None, "min_pass_score": q.min_pass_score, "score": None, "notes": note})
     return out

@@ -16,6 +16,44 @@ export function sentences(script: string): string[] {
   return parts.map((s) => s.trim()).filter(Boolean);
 }
 
+/** Narration window inside each clip for the silent mode: ≈0.3 s of air at each edge. */
+export const VO_EDGE = 0.3;
+
+export interface NarrationSegment {
+  clip_id: string;
+  start_seconds: number;
+  end_seconds: number;
+  sentences: string[];
+}
+
+/**
+ * Silent avatar: share narration sentences out over the clips in order, never splitting a sentence
+ * and never overfilling a clip's window. The hook stays in the first clip and the last sentence (the
+ * CTA) goes to the last clip. Sentences that do not fit are returned as `dropped`.
+ */
+export function planNarration(lines: string[], clips: { clip_id: string; start_seconds: number; end_seconds: number }[], language: string): { segments: NarrationSegment[]; dropped: string[] } {
+  const rate = rateFor(language);
+  const segments: NarrationSegment[] = clips.map((c) => ({ clip_id: c.clip_id, start_seconds: +(c.start_seconds + VO_EDGE).toFixed(2), end_seconds: +(c.end_seconds - VO_EDGE).toFixed(2), sentences: [] }));
+  const cap = (s: NarrationSegment) => Math.floor((s.end_seconds - s.start_seconds) * rate) - s.sentences.reduce((a, l) => a + countWords(l), 0);
+  const dropped: string[] = [];
+  if (!lines.length || !segments.length) return { segments, dropped };
+  const body = [...lines];
+  const cta = segments.length > 1 ? body.pop()! : null;
+  let i = 0;
+  const last = segments.length - (cta ? 1 : 0);
+  for (const line of body) {
+    while (i < last && cap(segments[i]) < countWords(line)) i++;
+    if (i < last) segments[i].sentences.push(line);
+    else if (cta && cap(segments[segments.length - 1]) >= countWords(line) + countWords(cta)) segments[segments.length - 1].sentences.push(line);
+    else dropped.push(line);
+  }
+  if (cta) {
+    if (cap(segments[segments.length - 1]) >= countWords(cta)) segments[segments.length - 1].sentences.push(cta);
+    else dropped.push(cta);
+  }
+  return { segments, dropped };
+}
+
 export interface SpeechEstimate {
   words: number;
   seconds: number;

@@ -9,6 +9,7 @@ render readiness, approval blockers) live in exactly one place: the Python tools
     python3 tools/service.py brief <brief.json>
     python3 tools/service.py production <production.json> [--check-ready]
     python3 tools/service.py render-sheet <production.json> --output <file.md> [--allow-not-ready]
+    python3 tools/service.py silent-compile <production.json> --providers google_flow --out-dir <dir>
     python3 tools/service.py probe <video>
     python3 tools/service.py contact-sheet <video> --out <file.jpg> [--every 0.5]
     python3 tools/service.py extract-frames <video> --rights <basis> --out-dir <dir> [--interval 1] [--max-frames 60]
@@ -99,6 +100,25 @@ def cmd_render_sheet(args) -> dict:
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
         code = render_sheet.make_sheet(path, out, args.allow_not_ready, root=ROOT)
     return {"exit_code": code, "written": code == 0 and out.exists(), "output": str(out), "log": buf.getvalue()}
+
+
+def cmd_silent_compile(args) -> dict:
+    """Silent avatar: compile provider prompts from clips[] and export the narration separately.
+
+    The dashboard owns the production status, so this never changes it.
+    """
+    import silent_avatar
+
+    path = safe_path(args.file)
+    out_dir = safe_path(args.out_dir, must_exist=False)
+    providers = [x for x in args.providers.split(",") if x]
+    try:
+        r = silent_avatar.run(path, providers, out_dir, set_status=False, root=ROOT)
+    except silent_avatar.CompileError as exc:
+        raise ServiceError(str(exc))
+    root = ROOT.resolve()
+    r["exports"] = [str(Path(x).resolve().relative_to(root)) if root in Path(x).resolve().parents else x for x in r["exports"]]
+    return {"result": r}
 
 
 def cmd_probe(args) -> dict:
@@ -226,6 +246,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("production"); sp.add_argument("file"); sp.add_argument("--check-ready", action="store_true"); sp.set_defaults(fn=cmd_production)
     sp = sub.add_parser("render-sheet"); sp.add_argument("file"); sp.add_argument("--output", required=True)
     sp.add_argument("--allow-not-ready", action="store_true"); sp.set_defaults(fn=cmd_render_sheet)
+    sp = sub.add_parser("silent-compile"); sp.add_argument("file"); sp.add_argument("--out-dir", required=True)
+    sp.add_argument("--providers", default="google_flow,seedance"); sp.set_defaults(fn=cmd_silent_compile)
     sp = sub.add_parser("probe"); sp.add_argument("file"); sp.set_defaults(fn=cmd_probe)
     sp = sub.add_parser("contact-sheet"); sp.add_argument("file"); sp.add_argument("--out", required=True)
     sp.add_argument("--every", type=float, default=0.5); sp.set_defaults(fn=cmd_contact_sheet)

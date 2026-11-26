@@ -197,7 +197,7 @@ class LogAttemptTest(ReadyRepoCase):
         self.assertEqual(first["qc_hands"], "2")
         self.assertEqual(first["quality_score_avg"], "3.00")
         self.assertEqual(first["character_id"], "female_02")
-        self.assertEqual(first["prompt_versions"], "original-creation@0.1.1;google-flow@0.2.0")
+        self.assertEqual(first["prompt_versions"], "original-creation@0.1.1;google-flow@0.3.0")
         self.assertEqual(first["video_duration_seconds"], "8")
         self.assertEqual(r1["failed"], ["QC04=2 (< 3)"])
         self.assertEqual(r2["attempt"], 2)

@@ -207,7 +207,8 @@ export function ScriptTab() {
           <Badge>{b.script.language}</Badge>
           {speech && !fashion && <Badge tone={speech.fits ? "ok" : "warn"}>{speech.words} words ≈ {speech.seconds}s at {speech.rate} w/s · budget {speech.budget_seconds}s</Badge>}
           {exact && <Badge tone="info">exact script</Badge>}
-          {d.job.performance_mode === "voiceover_showcase" && <Badge tone="info">narration (recorded separately)</Badge>}
+          {(d.job.performance_mode === "voiceover_showcase" || d.job.performance_mode === "silent_avatar_voiceover") && <Badge tone="info">narration (recorded separately)</Badge>}
+          {d.job.performance_mode === "silent_avatar_voiceover" && <Badge tone="info">silent avatar · no lip-sync</Badge>}
         </div>
         {speech?.lines?.length > 0 && !fashion && (
           <table className="mt-3 w-full text-sm"><thead className="text-left text-xs text-muted"><tr><th>Line</th><th className="w-20">Words</th><th className="w-20">≈ sec</th></tr></thead>

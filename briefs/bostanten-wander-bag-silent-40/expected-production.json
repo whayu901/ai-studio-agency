@@ -1,0 +1,339 @@
+{
+  "schema_version": "1.1",
+  "job_id": "bostanten-silent-40-01",
+  "mode": "original",
+  "performance_mode": "silent_avatar_voiceover",
+  "video_provider": "google_flow",
+  "audio_strategy": {
+    "avatar_speaks": false,
+    "lip_sync_required": false,
+    "voiceover_mode": "external_postproduction",
+    "generation_audio": "none",
+    "narration_source": "undecided",
+    "language": "id"
+  },
+  "character_id": "female_02",
+  "brief": "briefs/bostanten-wander-bag-silent-40/brief.json",
+  "reference_video_manifest": null,
+  "duration_seconds": 40,
+  "aspect_ratio": "9:16",
+  "visual_style": "Natural smartphone video, daylight, realistic, lightly handheld",
+  "prompt_versions": {
+    "silent-avatar-voiceover": "0.1.0"
+  },
+  "concept": {
+    "title": "Satu tas, tiga cara",
+    "angle": "Silent creator demo: Female 02 shows the same BOSTANTEN bag carried three ways while a separate Indonesian voice-over explains it",
+    "hook": "Satu tas, tiga cara pakai.",
+    "key_message": "Bisa dipakai 3 cara: tali tangan, samping (bahu), dan silang",
+    "target_audience": "Women — students, teens and office workers — looking for a compact, versatile everyday bag for school, work, hangouts and events",
+    "alternatives_considered": []
+  },
+  "script": "",
+  "claims_used": [
+    "Bisa dipakai 3 cara: tali tangan, samping (bahu), dan silang",
+    "Bahan kulit PU",
+    "Tinggi pegangan tangan 11 cm",
+    "Tali panjang 150 cm",
+    "Ukuran 21 cm (lebar) x 15 cm (tinggi) x 8 cm (tebal)",
+    "Berat 0,23 kg"
+  ],
+  "storyboard": [
+    {
+      "shot_id": "S01",
+      "clip_id": "C01",
+      "start_seconds": 0,
+      "end_seconds": 8,
+      "purpose": "hook",
+      "setting": "Bright café terrace, plain white wall, pale wooden table",
+      "lighting": "Soft late-morning daylight from the left",
+      "framing": "Medium close-up, chest up, eye level",
+      "camera_movement": "Phone on a tripod at eye level, near-static with a very light handheld sway",
+      "action": "0–2 s: she lifts the bag into frame by the top handle and pauses. 2–5 s: she tilts it a little towards the lens so the front reads clearly. 5–8 s: she glances from the bag to the lens and gives a small nod",
+      "gestures": "Fingers wrap the handle or strap with real contact",
+      "facial_expression": "Curious, slightly raised eyebrows at first, then a warm closed-mouth smile",
+      "dialogue": null,
+      "on_screen_text": null,
+      "product_visibility": "Bag fully in frame; Elephant Grey pebbled finish, rounded top handle, silver 'B' plate",
+      "transition_out": "Cut to next clip"
+    },
+    {
+      "shot_id": "S02",
+      "clip_id": "C02",
+      "start_seconds": 8,
+      "end_seconds": 16,
+      "purpose": "demo",
+      "setting": "Bright café terrace, plain white wall, pale wooden table",
+      "lighting": "Soft late-morning daylight from the left",
+      "framing": "Medium shot, head to mid-thigh",
+      "camera_movement": "Static phone framing at chest height, slight natural sway",
+      "action": "0–3 s: she stands with the bag hanging from the top handle in her right hand. 3–6 s: she lifts it to waist height and turns it a little to show the handle. 6–8 s: she lowers it and rests her other hand lightly on the bag",
+      "gestures": "Fingers wrap the handle or strap with real contact",
+      "facial_expression": "Relaxed, natural half-smile; a brief look down at the handle, then back to the lens",
+      "dialogue": null,
+      "on_screen_text": null,
+      "product_visibility": "Bag fully in frame; Elephant Grey pebbled finish, rounded top handle, silver 'B' plate",
+      "transition_out": "Cut to next clip"
+    },
+    {
+      "shot_id": "S03",
+      "clip_id": "C03",
+      "start_seconds": 16,
+      "end_seconds": 24,
+      "purpose": "demo",
+      "setting": "Bright café terrace, plain white wall, pale wooden table",
+      "lighting": "Soft late-morning daylight from the left",
+      "framing": "Medium-full shot, head to knees",
+      "camera_movement": "Static phone framing at waist height so the whole strap stays in frame, slight natural sway",
+      "action": "0–3.5 s: the bag hangs from her right shoulder on the long strap and she makes a small quarter turn to show it from the side. 3.5–7 s: she lifts the strap over her head with both hands and lets the bag settle at her left hip. 7–8 s: she smooths the strap across her body and looks back at the lens",
+      "gestures": "Fingers wrap the handle or strap with real contact",
+      "facial_expression": "Easy, pleased closed-mouth smile; glances down at the strap while adjusting it",
+      "dialogue": null,
+      "on_screen_text": null,
+      "product_visibility": "Bag fully in frame; Elephant Grey pebbled finish, rounded top handle, silver 'B' plate",
+      "transition_out": "Cut to next clip"
+    },
+    {
+      "shot_id": "S04",
+      "clip_id": "C04",
+      "start_seconds": 24,
+      "end_seconds": 32,
+      "purpose": "benefit",
+      "setting": "Bright café terrace, plain white wall, pale wooden table",
+      "lighting": "Soft late-morning daylight from the left",
+      "framing": "Close-up, chest to hips",
+      "camera_movement": "Static close framing at waist height, slight natural sway; the bag stays centred and in focus",
+      "action": "0–3 s: she brings the bag forward with both hands. 3–6 s: she turns it a quarter to show the side ring and the zip with the tassel. 6–8 s: she turns it back to the front and lets it rest against her hip",
+      "gestures": "Fingers wrap the handle or strap with real contact",
+      "facial_expression": "Focused and calm, soft smile, eyes on the bag",
+      "dialogue": null,
+      "on_screen_text": null,
+      "product_visibility": "Bag fully in frame; Elephant Grey pebbled finish, rounded top handle, silver 'B' plate",
+      "transition_out": "Cut to next clip"
+    },
+    {
+      "shot_id": "S05",
+      "clip_id": "C05",
+      "start_seconds": 32,
+      "end_seconds": 40,
+      "purpose": "cta",
+      "setting": "Bright café terrace, plain white wall, pale wooden table",
+      "lighting": "Soft late-morning daylight from the left",
+      "framing": "Medium shot, head to mid-thigh",
+      "camera_movement": "Static phone framing at eye level, very light sway",
+      "action": "0–3 s: she adjusts the strap on her shoulder. 3–6 s: she rests one hand on the bag and looks into the lens. 6–8 s: she gives a small nod and holds the pose",
+      "gestures": "Fingers wrap the handle or strap with real contact",
+      "facial_expression": "Warm, confident closed-mouth smile straight into the lens",
+      "dialogue": null,
+      "on_screen_text": "Cek link di bio (added in editing)",
+      "product_visibility": "Bag fully in frame; Elephant Grey pebbled finish, rounded top handle, silver 'B' plate",
+      "transition_out": "End"
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": "C01",
+      "beat": "hook",
+      "start_seconds": 0,
+      "end_seconds": 8,
+      "visual_prompt": "Medium close-up from chest up, eye level, on a bright café terrace with a plain white wall and a pale wooden table behind her, soft late-morning daylight from the left. She holds the grey mini bag by its rounded top handle at chest height, front panel and silver 'B' plate facing the lens; the bag sways slightly and settles. No other bags or logos in frame",
+      "avatar_expression": "Curious, slightly raised eyebrows at first, then a warm closed-mouth smile",
+      "avatar_action": "0–2 s: she lifts the bag into frame by the top handle and pauses. 2–5 s: she tilts it a little towards the lens so the front reads clearly. 5–8 s: she glances from the bag to the lens and gives a small nod",
+      "camera_direction": "Phone on a tripod at eye level, near-static with a very light handheld sway",
+      "voiceover": {
+        "text": "Satu tas, tiga cara pakai. Ini BOSTANTEN Wander Bag, bahannya kulit PU.",
+        "start_seconds": 0.3,
+        "end_seconds": 7.6,
+        "delivery_style": "Bright and curious; quick hook, short pause after the first sentence"
+      }
+    },
+    {
+      "clip_id": "C02",
+      "beat": "demo",
+      "start_seconds": 8,
+      "end_seconds": 16,
+      "visual_prompt": "Medium shot from head to mid-thigh, same café terrace and light. She carries the bag by its rounded top handle at her side, then raises it so the oval handle opening is easy to see; the bag swings a little and settles",
+      "avatar_expression": "Relaxed, natural half-smile; a brief look down at the handle, then back to the lens",
+      "avatar_action": "0–3 s: she stands with the bag hanging from the top handle in her right hand. 3–6 s: she lifts it to waist height and turns it a little to show the handle. 6–8 s: she lowers it and rests her other hand lightly on the bag",
+      "camera_direction": "Static phone framing at chest height, slight natural sway",
+      "voiceover": {
+        "text": "Pertama, tenteng pakai tali tangan. Tinggi pegangannya sebelas senti.",
+        "start_seconds": 8.3,
+        "end_seconds": 15.6,
+        "delivery_style": "Friendly, demonstrating; slow down a little on the number"
+      }
+    },
+    {
+      "clip_id": "C03",
+      "beat": "demo",
+      "start_seconds": 16,
+      "end_seconds": 24,
+      "visual_prompt": "Medium-full shot from head to knees, same café terrace and light. The long matching strap is already clipped to the metal rings on both sides of the bag. She wears the bag on her right shoulder on the long strap, then lifts the strap over her head so it sits crossbody with the bag resting at her left hip",
+      "avatar_expression": "Easy, pleased closed-mouth smile; glances down at the strap while adjusting it",
+      "avatar_action": "0–3.5 s: the bag hangs from her right shoulder on the long strap and she makes a small quarter turn to show it from the side. 3.5–7 s: she lifts the strap over her head with both hands and lets the bag settle at her left hip. 7–8 s: she smooths the strap across her body and looks back at the lens",
+      "camera_direction": "Static phone framing at waist height so the whole strap stays in frame, slight natural sway",
+      "voiceover": {
+        "text": "Kedua, di bahu. Ketiga, pakai tali panjang seratus lima puluh senti, jadi selempang.",
+        "start_seconds": 16.3,
+        "end_seconds": 23.6,
+        "delivery_style": "Upbeat, counting through the three styles; light emphasis on each number word"
+      }
+    },
+    {
+      "clip_id": "C04",
+      "beat": "selling_point",
+      "start_seconds": 24,
+      "end_seconds": 32,
+      "visual_prompt": "Close-up from chest to hips, same café terrace and light. The bag rests crossbody at her hip; she holds it in both hands and turns it slowly so the camera sees the front 'B' plate, the metal side ring and the top zip with its long tassel pull; her thumb runs along the zip",
+      "avatar_expression": "Focused and calm, soft smile, eyes on the bag",
+      "avatar_action": "0–3 s: she brings the bag forward with both hands. 3–6 s: she turns it a quarter to show the side ring and the zip with the tassel. 6–8 s: she turns it back to the front and lets it rest against her hip",
+      "camera_direction": "Static close framing at waist height, slight natural sway; the bag stays centred and in focus",
+      "voiceover": {
+        "text": "Ukurannya dua puluh satu kali lima belas kali delapan senti.",
+        "start_seconds": 24.3,
+        "end_seconds": 31.6,
+        "delivery_style": "Clear and matter-of-fact; even pace on the numbers"
+      }
+    },
+    {
+      "clip_id": "C05",
+      "beat": "cta",
+      "start_seconds": 32,
+      "end_seconds": 40,
+      "visual_prompt": "Medium shot from head to mid-thigh, same café terrace and light. The bag sits crossbody at her left hip with the front facing the lens. She settles into a relaxed pose with one hand resting on the bag and holds it for the final second",
+      "avatar_expression": "Warm, confident closed-mouth smile straight into the lens",
+      "avatar_action": "0–3 s: she adjusts the strap on her shoulder. 3–6 s: she rests one hand on the bag and looks into the lens. 6–8 s: she gives a small nod and holds the pose",
+      "camera_direction": "Static phone framing at eye level, very light sway",
+      "voiceover": {
+        "text": "Beratnya nol koma dua tiga kilo. Cek link di bio, ya!",
+        "start_seconds": 32.3,
+        "end_seconds": 39.6,
+        "delivery_style": "Warm and inviting; small pause before the call to action"
+      }
+    }
+  ],
+  "character_consistency": [
+    "Keep the exact face shown in the attached female_02 reference images: same face shape, eye shape, nose, lips, eyebrows and skin tone in every clip.",
+    "Keep the same apparent age, body proportions and height across all scenes.",
+    "Keep the hairstyle and hair colour from the reference images unless the production explicitly lists a hair change under allowed variations.",
+    "Use only female_02 reference images. Never combine them with references of any other character.",
+    "If the model drifts (different face, age or ethnicity), reject the clip; do not try to correct it in post.",
+    "Wardrobe in every clip: Mauve-taupe sports crop top with racerback straps, Brown high-waisted flared mini skirt with a scalloped hem, Grey/navy running sneakers.",
+    "Accessories in every clip: Black cat-eye sunglasses resting on top of the head, Pearl stud earrings, Beaded bracelets on both wrists.",
+    "Do not use references/reference.jpeg (shows a different, cream bag) or full-body2.jpg (alternate outfit).",
+    "Same Elephant Grey BOSTANTEN bag in every clip: rounded crescent body, one-piece rounded top handle, silver 'B' plate, top zip with tassel, metal side rings.",
+    "Identity fidelity is a goal to check on every take, not a guarantee."
+  ],
+  "flow_prompts": [],
+  "seedance_prompts": [],
+  "continuity": [],
+  "reference_assets": [
+    {
+      "path": "characters/female_02/references/face-full.jpeg",
+      "kind": "character_reference",
+      "character_id": "female_02",
+      "rights_basis": "owned"
+    },
+    {
+      "path": "characters/female_02/references/full-body.jpeg",
+      "kind": "character_reference",
+      "character_id": "female_02",
+      "rights_basis": "owned"
+    },
+    {
+      "path": "assets/products/tas-selempang.png",
+      "kind": "product_image",
+      "character_id": null,
+      "rights_basis": "licensed"
+    }
+  ],
+  "quality_checks": [
+    {
+      "check_id": "QC01",
+      "dimension": "Face consistency with references",
+      "clip_id": null,
+      "min_pass_score": 4,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC02",
+      "dimension": "Body and wardrobe consistency",
+      "clip_id": null,
+      "min_pass_score": 4,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC03",
+      "dimension": "Natural motion",
+      "clip_id": null,
+      "min_pass_score": 3,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC04",
+      "dimension": "Hand and finger accuracy",
+      "clip_id": null,
+      "min_pass_score": 3,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC05",
+      "dimension": "Product integrity (shape, colour, label)",
+      "clip_id": null,
+      "min_pass_score": 4,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC06",
+      "dimension": "Camera realism (smartphone look)",
+      "clip_id": null,
+      "min_pass_score": 3,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC07",
+      "dimension": "Narration track matches the script (voice-over, added in editing)",
+      "clip_id": null,
+      "min_pass_score": 3,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC08",
+      "dimension": "Silent avatar: mouth relaxed, no speech-like movement",
+      "clip_id": null,
+      "min_pass_score": 3,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC09",
+      "dimension": "Visual artifacts (warping, flicker, extra limbs)",
+      "clip_id": null,
+      "min_pass_score": 4,
+      "score": null,
+      "notes": ""
+    },
+    {
+      "check_id": "QC10",
+      "dimension": "Copyright and commercial-use clearance",
+      "clip_id": null,
+      "min_pass_score": 5,
+      "score": null,
+      "notes": ""
+    }
+  ],
+  "status": "DRAFT",
+  "human_review": {
+    "required": true,
+    "reviewer": null,
+    "approved_on": null,
+    "notes": ""
+  }
+}

@@ -1,6 +1,6 @@
 ---
 id: natural-motion
-version: 0.1.0
+version: 0.2.0
 status: active
 used_for: motion direction added to storyboard and provider prompts (Natural Motion Director)
 inputs:
@@ -38,5 +38,9 @@ By mode:
   moves only while speaking.
 - `fashion_showcase`: no speaking; show the product from two angles through her own movement;
   hold each pose about a second.
+- `silent_avatar_voiceover` (default): she never speaks; lips relaxed and closed or in a soft
+  closed-mouth smile, natural blinks, small real expressions, eyes between the product and the
+  lens — never a frozen face. Subtle posture changes; one clear product action per narration
+  segment; useful angles of the product (front, side, a detail).
 - `voiceover_showcase`: she does not speak on camera (closed or softly smiling lips); one clear
   action per narration line.

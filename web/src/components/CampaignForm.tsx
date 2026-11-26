@@ -7,7 +7,7 @@ import { Badge, Button, Card, Field, Issues, Notice, cx, inputCls } from "./ui";
 type Data = Record<string, any>;
 
 export const EMPTY: Data = {
-  name: "", creation_mode: "original", performance_mode: "talking_influencer", video_provider: "google_flow", character_id: "", is_test: false,
+  name: "", creation_mode: "original", performance_mode: "silent_avatar_voiceover", video_provider: "google_flow", character_id: "", is_test: false,
   brand: { name: "", guidelines: [], colors: [] },
   product: { name: "", category: "", description: "", key_features: [], visual_identity: [], variants: [], price: null, where_to_buy: null },
   product_images: [], product_image_rights: "owned", verified_claims: [], prohibited_claims: [],
@@ -107,8 +107,8 @@ export function CampaignForm({ id, initial, characters, onSaved }: { id: string 
             )}
           </Field>
           <Field label="Production mode">{sel("creation_mode", [["original", "Original Creation"], ["reference_guided", "Reference Guided (authorized video)"]])}</Field>
-          <Field label="Performance mode" hint={{ talking_influencer: "Speaks to camera; lip-sync is reviewed.", fashion_showcase: "No dialogue; product shown through movement.", voiceover_showcase: "Does not speak on camera; separate narration." }[d.performance_mode as string]}>
-            {sel("performance_mode", [["talking_influencer", "Talking Influencer"], ["fashion_showcase", "Fashion / Product Showcase"], ["voiceover_showcase", "Voice-over Showcase"]])}
+          <Field label="Performance mode" hint={{ silent_avatar_voiceover: "Default. Never speaks on camera, no lip-sync; timed narration is exported separately and added in editing.", talking_influencer: "Speaks to camera; lip-sync is reviewed.", fashion_showcase: "No dialogue; product shown through movement.", voiceover_showcase: "Does not speak on camera; separate narration." }[d.performance_mode as string]}>
+            {sel("performance_mode", [["silent_avatar_voiceover", "Silent Avatar + Voice-over (default)"], ["talking_influencer", "Talking Influencer"], ["fashion_showcase", "Fashion / Product Showcase"], ["voiceover_showcase", "Voice-over Showcase"]])}
           </Field>
           <Field label="Video provider (manual rendering)">{sel("video_provider", [["google_flow", "Google Flow"], ["seedance", "Seedance / Dreamina"]])}</Field>
           <Field label="Language" hint="e.g. id, en" error={issueFor("language")}>{(i) => <input id={i} className={inputCls} value={d.language} onChange={(e) => set("language", e.target.value)} />}</Field>

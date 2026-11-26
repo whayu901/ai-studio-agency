@@ -57,7 +57,7 @@ export function briefToCampaign(brief: Json, extra: Partial<CampaignInput> = {})
   return {
     name: `${brief.brand?.name ?? ""} ${brief.product?.name ?? brief.brief_id}`.trim(),
     creation_mode: "original",
-    performance_mode: d.performance_mode ?? "talking_influencer",
+    performance_mode: d.performance_mode ?? "silent_avatar_voiceover",
     video_provider: d.video_provider ?? "google_flow",
     character_id: d.preferred_character_id ?? "",
     is_test: !!brief.is_sample,
