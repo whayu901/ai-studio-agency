@@ -46,19 +46,41 @@ export function aiStatus() {
   };
 }
 
-export function estimateCostUsd(model: string, inputChars: number, outputTokens = MAX_OUTPUT_TOKENS): number {
+/** Conservative token allowance per attached image (a ~1,100 px frame is about 1,600 tokens). */
+export const TOKENS_PER_IMAGE = 1800;
+
+export function estimateCostUsd(model: string, inputChars: number, outputTokens = MAX_OUTPUT_TOKENS, images = 0): number {
   const p = PRICES[model];
   if (!p) return Infinity;
-  const inputTokens = Math.ceil(inputChars / 3); // conservative: ~3 characters per token
+  const inputTokens = Math.ceil(inputChars / 3) + images * TOKENS_PER_IMAGE; // conservative: ~3 characters per token
   return (inputTokens * p.input + outputTokens * p.output) / 1_000_000;
 }
 
-/** Run one stage prompt through the Claude API and return the reply text. */
-export async function runAnthropic(prompt: string, jobId: string, stage: string): Promise<string> {
+export interface PromptImage {
+  media_type: "image/jpeg" | "image/png" | "image/webp";
+  /** base64 */
+  data: string;
+  label?: string;
+}
+
+/** Message content: optional images (each preceded by its label), then the prompt text. */
+export function buildContent(prompt: string, images: PromptImage[] = []) {
+  if (!images.length) return prompt;
+  const blocks: ({ type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: PromptImage["media_type"]; data: string } })[] = [];
+  for (const img of images) {
+    if (img.label) blocks.push({ type: "text", text: img.label });
+    blocks.push({ type: "image", source: { type: "base64", media_type: img.media_type, data: img.data } });
+  }
+  blocks.push({ type: "text", text: prompt });
+  return blocks;
+}
+
+/** Run one stage prompt (optionally with images, e.g. reference frames) through the Claude API and return the reply text. */
+export async function runAnthropic(prompt: string, jobId: string, stage: string, images: PromptImage[] = []): Promise<string> {
   const a = env().anthropic;
   const status = aiStatus().modes.anthropic;
   if (!status.available) throw forbidden(`Anthropic mode is not available: ${status.reason}`);
-  const worstCase = estimateCostUsd(a.model, prompt.length);
+  const worstCase = estimateCostUsd(a.model, prompt.length, MAX_OUTPUT_TOKENS, images.length);
   const spent = spentUsd("anthropic");
   if (spent + worstCase > a.budgetUsd) {
     throw new AppError(402, "budget", `estimated worst-case cost $${worstCase.toFixed(3)} would exceed the remaining budget ($${(a.budgetUsd - spent).toFixed(3)} of $${a.budgetUsd})`);
@@ -72,7 +94,7 @@ export async function runAnthropic(prompt: string, jobId: string, stage: string)
       fallbacks: "default",
       output_config: { effort: "high" },
       system: "You are a stage of a local ad-production pipeline. Follow the prompt exactly and reply with only the requested JSON in one ```json block.",
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user", content: buildContent(prompt, images) }],
     });
     const msg = await stream.finalMessage();
     const p = PRICES[msg.model] ?? PRICES[a.model];
@@ -80,7 +102,7 @@ export async function runAnthropic(prompt: string, jobId: string, stage: string)
     recordUsage({
       job_id: jobId, provider: "anthropic", kind: "actual", units: (msg.usage.input_tokens ?? 0) + (msg.usage.output_tokens ?? 0), unit_type: "tokens",
       amount: +cost.toFixed(6), currency: "USD",
-      note: `${stage}: ${msg.usage.input_tokens} in / ${msg.usage.output_tokens} out tokens on ${msg.model}; cost computed from reported usage × list price`,
+      note: `${stage}: ${msg.usage.input_tokens} in / ${msg.usage.output_tokens} out tokens on ${msg.model}${images.length ? ` with ${images.length} image(s)` : ""}; cost computed from reported usage × list price`,
     });
     if (msg.stop_reason === "refusal") throw new AppError(422, "refusal", "the model declined this request; use manual mode or adjust the brief");
     if (msg.stop_reason === "max_tokens") throw new AppError(422, "truncated", "the reply hit the output limit before finishing; try manual mode");

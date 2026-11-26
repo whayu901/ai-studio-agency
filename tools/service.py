@@ -10,6 +10,9 @@ render readiness, approval blockers) live in exactly one place: the Python tools
     python3 tools/service.py production <production.json> [--check-ready]
     python3 tools/service.py render-sheet <production.json> --output <file.md> [--allow-not-ready]
     python3 tools/service.py silent-compile <production.json> --providers google_flow --out-dir <dir>
+    python3 tools/service.py affiliate-new --plan <id> --character <id> --brief <brief.json> --duration 40 [--reference <video> --rights <basis>]
+    python3 tools/service.py affiliate-stage <stage> <plan folder>
+    python3 tools/service.py affiliate-creative-prompt <plan folder>
     python3 tools/service.py probe <video>
     python3 tools/service.py contact-sheet <video> --out <file.jpg> [--every 0.5]
     python3 tools/service.py extract-frames <video> --rights <basis> --out-dir <dir> [--interval 1] [--max-frames 60]
@@ -119,6 +122,39 @@ def cmd_silent_compile(args) -> dict:
     root = ROOT.resolve()
     r["exports"] = [str(Path(x).resolve().relative_to(root)) if root in Path(x).resolve().parents else x for x in r["exports"]]
     return {"result": r}
+
+
+def cmd_affiliate_new(args) -> dict:
+    import affiliate_plan as ap
+
+    try:
+        folder = ap.new_plan(args.plan, args.character, args.brief, args.duration, root=ROOT, reference=args.reference or None,
+                             rights=args.rights or None, rights_note=args.rights_note, providers=[x for x in args.providers.split(",") if x],
+                             product_image_rights=args.product_image_rights, ai_mode=args.ai_mode)
+    except ap.PlanError as exc:
+        raise ServiceError(str(exc))
+    return {"folder": ap._rel(folder, ROOT)}
+
+
+def cmd_affiliate_stage(args) -> dict:
+    import affiliate_plan as ap
+
+    folder = safe_path(args.folder)
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            return {"result": ap.run_stage(args.stage, folder, ROOT)}
+    except ap.PlanError as exc:
+        raise ServiceError(str(exc))
+
+
+def cmd_affiliate_creative_prompt(args) -> dict:
+    import affiliate_plan as ap
+
+    try:
+        return {"text": ap.creative_prompt(safe_path(args.folder), ROOT)}
+    except ap.PlanError as exc:
+        raise ServiceError(str(exc))
 
 
 def cmd_probe(args) -> dict:
@@ -248,6 +284,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--allow-not-ready", action="store_true"); sp.set_defaults(fn=cmd_render_sheet)
     sp = sub.add_parser("silent-compile"); sp.add_argument("file"); sp.add_argument("--out-dir", required=True)
     sp.add_argument("--providers", default="google_flow,seedance"); sp.set_defaults(fn=cmd_silent_compile)
+    sp = sub.add_parser("affiliate-new"); sp.add_argument("--plan", required=True); sp.add_argument("--character", required=True)
+    sp.add_argument("--brief", required=True); sp.add_argument("--duration", type=float, required=True)
+    sp.add_argument("--reference", default=""); sp.add_argument("--rights", default=""); sp.add_argument("--rights-note", default="")
+    sp.add_argument("--providers", default="seedance,google_flow"); sp.add_argument("--product-image-rights", default="owned")
+    sp.add_argument("--ai-mode", default="mock"); sp.set_defaults(fn=cmd_affiliate_new)
+    sp = sub.add_parser("affiliate-stage"); sp.add_argument("stage"); sp.add_argument("folder"); sp.set_defaults(fn=cmd_affiliate_stage)
+    sp = sub.add_parser("affiliate-creative-prompt"); sp.add_argument("folder"); sp.set_defaults(fn=cmd_affiliate_creative_prompt)
     sp = sub.add_parser("probe"); sp.add_argument("file"); sp.set_defaults(fn=cmd_probe)
     sp = sub.add_parser("contact-sheet"); sp.add_argument("file"); sp.add_argument("--out", required=True)
     sp.add_argument("--every", type=float, default=0.5); sp.set_defaults(fn=cmd_contact_sheet)

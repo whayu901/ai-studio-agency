@@ -5,10 +5,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/client";
 import { Badge, cx } from "./ui";
 
-const NAV = [
-  { href: "/", label: "Dashboard" },
+const PRIMARY = [{ href: "/studio/affiliate", label: "Affiliate Studio" }];
+/** Legacy campaign management, manual QC, approvals and editors: kept, one level down. */
+const ADVANCED = [
+  { href: "/advanced", label: "Overview" },
   { href: "/campaigns", label: "Campaigns" },
-  { href: "/jobs", label: "Production jobs" },
+  { href: "/jobs", label: "Production jobs (QC & approval)" },
   { href: "/characters", label: "Characters" },
   { href: "/settings", label: "Settings & ops" },
 ];
@@ -64,6 +66,15 @@ function ModeStrip() {
   );
 }
 
+function NavLink({ href, label, active, onClick, small }: { href: string; label: string; active: boolean; onClick: () => void; small?: boolean }) {
+  return (
+    <Link href={href} onClick={onClick} aria-current={active ? "page" : undefined}
+      className={cx("rounded-lg px-3", small ? "py-1.5 text-[13px]" : "py-2 text-sm", active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-panel-2 hover:text-text")}>
+      {label}
+    </Link>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -72,18 +83,12 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className={cx("border-line bg-panel md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-r", open ? "flex flex-col border-b" : "hidden md:flex")}>
         <div className="hidden px-5 pb-4 pt-6 md:block">
           <div className="text-sm font-semibold tracking-tight">AI Creative Studio</div>
-          <div className="text-xs text-muted">Local · human-reviewed</div>
+          <div className="text-xs text-muted">Affiliate ads · silent avatar</div>
         </div>
         <nav aria-label="Main" className="flex flex-col gap-0.5 px-3 py-2">
-          {NAV.map((n) => {
-            const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
-            return (
-              <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
-                className={cx("rounded-lg px-3 py-2 text-sm", active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-panel-2 hover:text-text")}>
-                {n.label}
-              </Link>
-            );
-          })}
+          {PRIMARY.map((n) => <NavLink key={n.href} {...n} active={path.startsWith(n.href)} onClick={() => setOpen(false)} />)}
+          <div className="mt-4 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Advanced</div>
+          {ADVANCED.map((n) => <NavLink key={n.href} {...n} active={path.startsWith(n.href)} onClick={() => setOpen(false)} small />)}
         </nav>
         <div className="mt-auto flex flex-col gap-3 px-5 py-5">
           <ModeStrip />

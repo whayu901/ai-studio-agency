@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hook-library.schema.json",
+  "title": "User-supplied Hook Library (config/hook-library.json, optional)",
+  "description": "Hook patterns the user collected. Templates may use {product} and {claim} (a verified-claim teaser). Only patterns: no performance figures are stored or invented.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "hooks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hook_id",
+          "language",
+          "mechanism",
+          "template"
+        ],
+        "properties": {
+          "hook_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,40}$"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}"
+          },
+          "mechanism": {
+            "enum": [
+              "benefit_lead",
+              "product_first",
+              "direct_question",
+              "curiosity",
+              "problem_solution",
+              "pattern_interrupt",
+              "social_proof_free",
+              "other"
+            ]
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string",
+            "minLength": 3
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the user got the pattern (their own notes, a course, …)."
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

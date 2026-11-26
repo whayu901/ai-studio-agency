@@ -49,7 +49,8 @@ can edit workflows in this n8n can read its environment. Keep it local and singl
 | B-reference-guided.json | acsWfReference01 | `acs-reference-guided` | Validate reference → Analyze reference manifest → Creative brief → Creative adaptation → Storyboard → Prompt compiler → Render readiness → Approval pending → Respond |
 | C-production-review.json | acsWfReview00001 | `acs-production-review` | Receive render metadata → Attach generated video → Quality review pending → Respond |
 | D-delivery.json | acsWfDelivery001 | `acs-delivery` | Validate approved job → Package assets → Generate delivery manifest → Mark delivered → Respond |
-| E-error-handling.json | acsWfErrors00001 | Error Trigger | Record error in app (A–D name it as their `errorWorkflow`; it stays inactive by design) |
+| F-affiliate-studio.json | acsWfAffiliate01 | `acs-affiliate-studio` | Validate plan payload → Reference preprocessing → AI vision analysis → Hook selection → Creative adaptation → Voice-over script → Storyboard → Provider prompt compilation → JSON validation → Results → Respond (contract `acs.affiliate.v1`; calls `/api/orchestrator/affiliate/<plan>/stages/<stage>`) |
+| E-error-handling.json | acsWfErrors00001 | Error Trigger | Record error in app (A–D and F name it as their `errorWorkflow`; it stays inactive by design) |
 
 Each stage endpoint returns `done`, `skipped` (already done) or `halted` (waiting for a person:
 brief approval, concept choice, script approval, …). Calling a workflow again after a person acts

@@ -56,6 +56,12 @@ Nothing calls a paid API unless the user sets `ANTHROPIC_API_KEY` and `ACS_AI_BU
 
 ## Common tasks
 
+- **Primary experience: AI Affiliate Studio** (`/studio/affiliate`, docs/affiliate-studio.md):
+  reference video + product + avatar + 30–50 s → `python3 tools/affiliate_plan.py` stages →
+  `outputs/<plan>/affiliate-plan.json` + separate Seedance / Google Flow / voice-over packages.
+  Legacy campaigns, jobs, QC and approvals live under "Advanced" (`/advanced`). Never fabricate
+  views, engagement or conversion numbers; JSON exports are this studio's format, not a provider
+  upload format.
 - **Default mode is Silent Avatar + Voice-over** (`silent_avatar_voiceover`): the avatar never
   speaks; narration is a separate timed track. Plan `clips[]` with
   `prompts/silent-avatar-voiceover.md`, then run `python3 tools/silent_avatar.py

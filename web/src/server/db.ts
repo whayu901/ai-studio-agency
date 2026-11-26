@@ -58,6 +58,12 @@ const MIGRATIONS: string[] = [
   `CREATE INDEX idx_events_job ON job_events(job_id, id)`,
   `CREATE INDEX idx_renders_job ON renders(job_id, clip_id)`,
   `CREATE INDEX idx_runs_exec ON orchestration_runs(execution_id)`,
+  // V7: AI Affiliate Studio plans (additive; existing tables are untouched).
+  `CREATE TABLE affiliate_plans (
+     id TEXT PRIMARY KEY, status TEXT NOT NULL, current_stage TEXT, ai_mode TEXT NOT NULL,
+     character_id TEXT NOT NULL, duration_seconds REAL NOT NULL, folder TEXT NOT NULL,
+     input TEXT NOT NULL, stages TEXT NOT NULL DEFAULT '{}', error TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+     created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
 ];
 
 let _db: DatabaseSync | null = null;

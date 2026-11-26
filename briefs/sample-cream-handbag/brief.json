@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "brief_id": "sample-cream-handbag",
+  "is_sample": true,
+  "brand": {
+    "name": "Sample Studio Brand",
+    "guidelines": [
+      "FICTIONAL SAMPLE for tests and demos only: never deliver commercially",
+      "Casual, honest creator tone; show the bag in real everyday use"
+    ],
+    "colors": ["Cream"]
+  },
+  "product": {
+    "name": "Sample Cream Handbag — Tas Tangan Krem",
+    "category": "Fashion bag (handbag)",
+    "description": "Fictional cream handbag with a short top handle and a detachable shoulder strap, used to test the affiliate studio.",
+    "variants": ["Cream"],
+    "key_features": [
+      "Short top handle and a detachable shoulder strap",
+      "Magnetic flap closure",
+      "Two inner pockets"
+    ],
+    "visual_identity": [
+      "Structured trapezoid body in a smooth cream finish",
+      "Short rounded top handle",
+      "Gold-tone clasp centred on the front flap",
+      "Thin detachable strap in the same cream colour"
+    ],
+    "price": null,
+    "where_to_buy": "Affiliate link in bio (sample)"
+  },
+  "product_images": ["assets/products/sample-cream-handbag.png"],
+  "verified_claims": [
+    { "claim": "Bisa ditenteng atau dipakai di bahu", "source": "SAMPLE: fictional listing used for tests" },
+    { "claim": "Tutup magnet di bagian depan", "source": "SAMPLE: fictional listing used for tests" },
+    { "claim": "Ada dua kantong di dalam", "source": "SAMPLE: fictional listing used for tests" },
+    { "claim": "Tali bahu bisa dilepas", "source": "SAMPLE: fictional listing used for tests" }
+  ],
+  "prohibited_claims": [
+    "Kulit asli / genuine leather",
+    "Waterproof, anti air or any durability claim",
+    "Prices, discounts, 'gratis ongkir' or limited-stock urgency",
+    "'Paling bagus', 'terbaik' or comparisons with other brands"
+  ],
+  "target_audience": {
+    "description": "Women 18–30 looking for a neat everyday handbag",
+    "age_range": "18-30",
+    "locale": "ID",
+    "language": "id",
+    "pain_points": ["One bag rarely suits both work and going out"]
+  },
+  "campaign": {
+    "objective": "Click-through to the affiliate link",
+    "concept_direction": null,
+    "tone": ["casual", "honest"],
+    "cta": "Cek keranjang kuning",
+    "platforms": ["TikTok", "Shopee Video"]
+  },
+  "deliverable": {
+    "duration_seconds": 40,
+    "aspect_ratio": "9:16",
+    "visual_style": "Natural smartphone video, daylight, realistic, lightly handheld",
+    "preferred_character_id": "female_02",
+    "performance_mode": "silent_avatar_voiceover"
+  },
+  "script": { "mode": "ai_generated", "custom_script": null, "language": "id" },
+  "mandatory_elements": ["Bag clearly visible within the first 2 seconds", "Affiliate disclosure added in editing or in the caption"],
+  "restrictions": ["Only this cream handbag in frame: never female_02's reference.jpeg, which shows a different bag", "No other brand logos visible"]
+}

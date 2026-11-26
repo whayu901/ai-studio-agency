@@ -798,6 +798,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     sp = sub.add_parser("caption")
     sp.add_argument("file", type=Path)
     sp.add_argument("--production", type=Path, default=None, help="default: production.json next to the caption")
+    sp = sub.add_parser("affiliate-plan", help="validate an AI Affiliate Studio export (outputs/<plan>/affiliate-plan.json)")
+    sp.add_argument("file", type=Path)
+    sp = sub.add_parser("hook-library", help="validate config/hook-library.json (optional, user-supplied)")
     sub.add_parser("all", help="validate characters, flow config and every briefs/*/ file")
     args = parser.parse_args(argv)
 
@@ -823,6 +826,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         reports.append((str(args.file), check_manifest(args.file)))
     elif args.cmd == "analysis":
         reports.append((str(args.file), check_analysis(args.file)))
+    elif args.cmd == "affiliate-plan":
+        reports.append((str(args.file), schema_check(load_json(args.file), "affiliate-plan.schema.json", str(args.file), REPO_ROOT)))
+    elif args.cmd == "hook-library":
+        path = REPO_ROOT / "config" / "hook-library.json"
+        r = Report()
+        if path.exists():
+            r = schema_check(load_json(path), "hook-library.schema.json", "config/hook-library.json", REPO_ROOT)
+        else:
+            r.warn("config/hook-library.json not found (optional): built-in hook patterns are used")
+        reports.append(("config/hook-library.json", r))
     elif args.cmd == "all":
         _, r = load_characters()
         reports.append(("characters/registry.json", r))

@@ -239,6 +239,15 @@
         "avatar_action": { "type": "string", "minLength": 1 },
         "camera_direction": { "type": "string", "minLength": 1 },
         "voiceover": { "$ref": "#/$defs/voiceoverSegment" },
+        "camera_angle": { "type": "string" },
+        "framing": { "type": "string" },
+        "background": { "type": "string" },
+        "lighting": { "type": "string" },
+        "gestures": { "type": "string", "description": "Body and hand gestures." },
+        "product_interaction": { "type": "string" },
+        "first_frame": { "type": "string", "description": "What the first-frame still must show (Seedance image-to-video)." },
+        "motion_notes": { "$ref": "#/$defs/stringList" },
+        "continuity": { "$ref": "#/$defs/stringList", "description": "What must carry over from the previous clip." },
         "notes": { "type": "string" }
       }
     },

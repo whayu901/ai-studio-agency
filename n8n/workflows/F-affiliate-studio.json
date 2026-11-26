@@ -1,0 +1,600 @@
+{
+  "id": "acsWfAffiliate01",
+  "name": "ACS F · Affiliate Studio",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "acs-affiliate-studio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d3cfb423-b485-5f98-abb9-e88ca75f5d11",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "af3dd79a-e63d-5032-ac78-96c27b578aba",
+      "notes": "Receives the acs.job.v1 contract from the app (ids only, no paths or secrets)."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/validate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:validate"
+            },
+            {
+              "name": "x-acs-inbound-token",
+              "value": "={{ $('Webhook').first().json.headers['x-acs-token'] || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Webhook').first().json.body) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a59a982d-51e6-55d8-90be-8057c02479fc",
+      "name": "Validate plan payload",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        300
+      ],
+      "notes": "POST /validate (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/preprocess",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:preprocess"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "ff5c0539-541f-5f62-ba9f-e7754bea1452",
+      "name": "Reference preprocessing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ],
+      "notes": "POST /stages/preprocess (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/vision",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:vision"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "eb70313b-7f6e-5d50-970b-e7e352c43547",
+      "name": "AI vision analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "notes": "POST /stages/vision (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/hooks",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:hooks"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "7cfff695-c14e-5d46-b3da-60cecd4a82bc",
+      "name": "Hook selection",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ],
+      "notes": "POST /stages/hooks (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/adaptation",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:adaptation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "2aa0975a-28b6-54bd-8743-8d12d8ae2c5e",
+      "name": "Creative adaptation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        300
+      ],
+      "notes": "POST /stages/adaptation (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/voiceover",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:voiceover"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "9de8daf4-89e0-55ae-b8f3-b928fde064fa",
+      "name": "Voice-over script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        300
+      ],
+      "notes": "POST /stages/voiceover (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/storyboard",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:storyboard"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "d08a6153-51e6-5617-87c8-5cef87c8a0a3",
+      "name": "Storyboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1750,
+        300
+      ],
+      "notes": "POST /stages/storyboard (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/compile",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:compile"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "d431e0a3-6ed1-5303-ad44-33ddfc00a454",
+      "name": "Provider prompt compilation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        300
+      ],
+      "notes": "POST /stages/compile (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/validate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:validate_json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "017af3aa-0107-5d3d-8951-c3bb6cd4339d",
+      "name": "JSON validation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2250,
+        300
+      ],
+      "notes": "POST /stages/validate (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/affiliate/{{ $('Webhook').first().json.body.plan_id }}/stages/results",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-acs-token",
+              "value": "={{ $env.ACS_ORCHESTRATOR_TOKEN }}"
+            },
+            {
+              "name": "x-acs-execution-id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "x-acs-run-key",
+              "value": "={{ $('Webhook').first().json.body.idempotency_key }}"
+            },
+            {
+              "name": "x-acs-idempotency-key",
+              "value": "={{ $execution.id }}:results"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b715c424-42e6-5c17-b1af-b32cc6501340",
+      "name": "Results",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        300
+      ],
+      "notes": "POST /stages/results (no retries here: failures go to the error workflow; the app offers a bounded retry)"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ execution_id: $execution.id, workflow: $workflow.name, plan_id: $('Webhook').first().json.body.plan_id, state: 'done', valid: $('Results').first().json.valid, export: $('Results').first().json.export, label: 'plan generated (nothing rendered)' }) }}",
+        "options": {}
+      },
+      "id": "9a8da572-8171-531b-b975-173292b5022c",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2750,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate plan payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate plan payload": {
+      "main": [
+        [
+          {
+            "node": "Reference preprocessing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reference preprocessing": {
+      "main": [
+        [
+          {
+            "node": "AI vision analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI vision analysis": {
+      "main": [
+        [
+          {
+            "node": "Hook selection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hook selection": {
+      "main": [
+        [
+          {
+            "node": "Creative adaptation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creative adaptation": {
+      "main": [
+        [
+          {
+            "node": "Voice-over script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice-over script": {
+      "main": [
+        [
+          {
+            "node": "Storyboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Storyboard": {
+      "main": [
+        [
+          {
+            "node": "Provider prompt compilation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Provider prompt compilation": {
+      "main": [
+        [
+          {
+            "node": "JSON validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON validation": {
+      "main": [
+        [
+          {
+            "node": "Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Results": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "acsWfErrors00001",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "acs_contract": "acs.affiliate.v1"
+  },
+  "tags": []
+}

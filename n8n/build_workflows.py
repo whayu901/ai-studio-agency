@@ -33,11 +33,11 @@ def headers(step: str, inbound: bool = False):
     return {"parameters": h}
 
 
-def http(name: str, path: str, step: str, x: int, body: str = "{}", inbound: bool = False):
+def http(name: str, path: str, step: str, x: int, body: str = "{}", inbound: bool = False, base: str = "jobs", id_field: str = "job_id"):
     return {
         "parameters": {
             "method": "POST",
-            "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/jobs/{{ " + WEBHOOK + ".job_id }}" + path,
+            "url": "={{ $env.ACS_APP_URL }}/api/orchestrator/" + base + "/{{ " + WEBHOOK + "." + id_field + " }}" + path,
             "sendHeaders": True,
             "headerParameters": headers(step, inbound),
             "sendBody": True,
@@ -138,6 +138,44 @@ WORKFLOWS = {
         ("Approval pending", "/approval-pending", "pending"),
     ]),
 }
+
+def affiliate_chain():
+    """Workflow F: the AI Affiliate Studio chain (contract acs.affiliate.v1). The app keeps all state."""
+    steps = [
+        ("Validate plan payload", "/validate", "validate"),
+        ("Reference preprocessing", "/stages/preprocess", "preprocess"),
+        ("AI vision analysis", "/stages/vision", "vision"),
+        ("Hook selection", "/stages/hooks", "hooks"),
+        ("Creative adaptation", "/stages/adaptation", "adaptation"),
+        ("Voice-over script", "/stages/voiceover", "voiceover"),
+        ("Storyboard", "/stages/storyboard", "storyboard"),
+        ("Provider prompt compilation", "/stages/compile", "compile"),
+        ("JSON validation", "/stages/validate", "validate_json"),
+        ("Results", "/stages/results", "results"),
+    ]
+    nodes = [webhook("acs-affiliate-studio")]
+    x = 250
+    for i, (label, pth, step) in enumerate(steps):
+        nodes.append(http(label, pth, step, x, body="={{ JSON.stringify(" + WEBHOOK + ") }}" if i == 0 else "{}", inbound=(i == 0),
+                          base="affiliate", id_field="plan_id"))
+        x += 250
+    nodes.append({
+        "parameters": {"respondWith": "json", "responseBody": "={{ JSON.stringify({ execution_id: $execution.id, workflow: $workflow.name, plan_id: " + WEBHOOK +
+                       ".plan_id, state: 'done', valid: $('Results').first().json.valid, export: $('Results').first().json.export, label: 'plan generated (nothing rendered)' }) }}",
+                       "options": {}},
+        "id": nid("respond-affiliate"), "name": "Respond", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [x, 300],
+    })
+    names = [n["name"] for n in nodes]
+    return {
+        "id": "acsWfAffiliate01", "name": "ACS F · Affiliate Studio", "nodes": nodes,
+        "connections": {a: {"main": [[{"node": b, "type": "main", "index": 0}]]} for a, b in zip(names, names[1:])},
+        "active": False,
+        "settings": {"executionOrder": "v1", "errorWorkflow": ERROR_WF, "saveDataErrorExecution": "all", "saveDataSuccessExecution": "all", "saveManualExecutions": True},
+        "pinData": {}, "meta": {"templateCredsSetupCompleted": True, "acs_contract": "acs.affiliate.v1"}, "tags": [],
+    }
+
+
+WORKFLOWS["F-affiliate-studio.json"] = affiliate_chain()
 
 ERROR = {
     "id": ERROR_WF,
