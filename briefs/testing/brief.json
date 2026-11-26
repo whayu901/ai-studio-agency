@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "brief_id": "testing",
+  "is_sample": false,
+  "brand": {
+    "name": "testing",
+    "guidelines": []
+  },
+  "product": {
+    "name": "weist",
+    "category": "fashuon",
+    "description": "testing",
+    "key_features": [
+      "nothing"
+    ],
+    "visual_identity": [
+      "show"
+    ],
+    "price": null,
+    "where_to_buy": null
+  },
+  "product_images": [],
+  "verified_claims": [],
+  "prohibited_claims": [],
+  "target_audience": {
+    "description": "young",
+    "age_range": "17-24",
+    "locale": "ID",
+    "language": "id",
+    "pain_points": []
+  },
+  "campaign": {
+    "objective": "show new product",
+    "concept_direction": null,
+    "tone": [],
+    "cta": "buy",
+    "platforms": [
+      "TikTok",
+      "instagram",
+      "youtube short"
+    ]
+  },
+  "deliverable": {
+    "duration_seconds": 8,
+    "aspect_ratio": "9:16",
+    "visual_style": "Natural smartphone video, daylight, realistic",
+    "preferred_character_id": "female_02",
+    "performance_mode": "talking_influencer",
+    "video_provider": "seedance"
+  },
+  "script": {
+    "mode": "ai_generated",
+    "custom_script": null,
+    "language": "id"
+  },
+  "mandatory_elements": [],
+  "restrictions": []
+}
