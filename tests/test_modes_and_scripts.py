@@ -146,6 +146,13 @@ class SeedanceTest(ModeCase):
     def test_valid_seedance_prompt(self):
         rep = self.check(self.seedance_prod())
         self.assertEqual([e for e in rep.errors if "seedance" in e], [])
+        self.assertNotIn("not one of the offered lengths", self.warnings(rep))
+
+    def test_clip_length_not_offered_warns(self):
+        cfg = read_json(self.root / "config" / "seedance.json")
+        cfg["models"][0]["clip_durations"] = [5, 10]
+        write_json(self.root / "config" / "seedance.json", cfg)
+        rep = self.check(self.seedance_prod())
         self.assertIn("not one of the offered lengths", self.warnings(rep))
 
     def test_seedance_limits(self):

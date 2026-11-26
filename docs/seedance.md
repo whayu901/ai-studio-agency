@@ -4,7 +4,7 @@ Seedance is used by hand in Dreamina's web UI. **No API integration exists**, an
 
 Capabilities live in `config/seedance.json` (schema `schemas/seedance-config.schema.json`). The
 committed values are **unverified starters**: model `seedance-web`, image-to-video and
-text-to-video, max 10 s, offered lengths 5/10 s, 1 reference image (the first frame), 9:16 / 16:9 /
+text-to-video, max 10 s, offered lengths 5/8/10 s (8 s confirmed in Dreamina), 1 reference image (the first frame), 9:16 / 16:9 /
 1:1, spoken dialogue unknown. Check them in Dreamina and edit the file.
 
 Workflow for a Seedance job:

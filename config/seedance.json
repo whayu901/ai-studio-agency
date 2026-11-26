@@ -15,12 +15,12 @@
       "verified": false,
       "generation_modes": ["image_to_video", "text_to_video"],
       "max_clip_seconds": 10,
-      "clip_durations": [5, 10],
+      "clip_durations": [5, 8, 10],
       "max_reference_images": 1,
       "aspect_ratios": ["9:16", "16:9", "1:1"],
       "generates_audio": null,
       "supports_spoken_dialogue": null,
-      "notes": "Unverified. Image-to-video from one first-frame image is the assumed main mode. If your plan offers multi-reference generation, add reference_to_video and raise max_reference_images."
+      "notes": "8 s confirmed by the user in Dreamina on 2026-11-19; everything else unverified. Image-to-video from one first-frame image is the assumed main mode. If your plan offers multi-reference generation, add reference_to_video and raise max_reference_images."
     }
   ],
   "generation_modes": {
